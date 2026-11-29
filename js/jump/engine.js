@@ -47,9 +47,11 @@
 
   function drawPlayer(ctx, p, t, pose, flip) {
     if (p.stumble > 0 && Math.floor(t * 16) % 2) return;   // blink while stumbling
+    // the player looks like the character chosen in the profile
+    var look = BB.avatars ? BB.avatars.current().look : null;
     BB.sketch.stickman(ctx, p.x, p.y, {
       t: t, pose: pose || (p.onGround ? "run" : "jump"), scarf: BB.sketch.C.red,
-      bag: BB.sketch.C.teal, seed: 21 + Math.floor(t * 7) * 31, flip: flip
+      bag: BB.sketch.C.teal, seed: 21 + Math.floor(t * 7) * 31, flip: flip, look: look
     });
   }
 

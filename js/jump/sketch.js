@@ -199,14 +199,83 @@
       L(neckX, neckY + 4, neckX - 8, neckY + 15, 6);
       L(neckX, neckY + 4, neckX + 8, neckY + 15, 7);
     }
-    // head
-    circle(ctx, neckX + lean * 0.3, hy, 7.5, 7.5, { fill: COLORS.white, seed: s + 8, width: 2.6 });
-    // hair scribble
-    line(ctx, neckX - 6 + lean * 0.3, hy - 4, neckX + 6 + lean * 0.3, hy - 6, { seed: s + 9, width: 2.4, wobble: 1.2 });
+    var look = o.look || { hair: "short" };
+    // backpack (behind the body)
+    if (look.backpack) rect(ctx, neckX - 13 * dir, neckY + 2, 9, 14, { fill: look.backpack, seed: s + 12, width: 2, overshoot: 1 });
+    // head with hair, hats, glasses …
+    head(ctx, neckX + lean * 0.3, hy, 7.5, look, s + 8, false);
     // scarf
-    if (o.scarf) line(ctx, neckX - 4, neckY + 1, neckX + 5 - 9 * dir, neckY + 5, { seed: s + 10, width: 3.2, color: o.scarf });
-    // briefcase
-    if (o.bag && pose !== "push") rect(ctx, neckX - 4 - 12 * dir, neckY + 12, 9, 7, { fill: o.bag, seed: s + 11, width: 1.6, overshoot: 1 });
+    var scarf = look.scarf || o.scarf;
+    if (scarf) line(ctx, neckX - 4, neckY + 1, neckX + 5 - 9 * dir, neckY + 5, { seed: s + 10, width: 3.2, color: scarf });
+    // coffee cup in the front hand, otherwise a briefcase
+    if (look.cup && pose !== "push") {
+      rect(ctx, neckX + 9 * dir - 3, neckY + 8, 7, 8, { fill: COLORS.white, seed: s + 13, width: 1.6, overshoot: 0.5 });
+      line(ctx, neckX + 9 * dir - 1, neckY + 5, neckX + 9 * dir + 1, neckY + 2, { seed: s + 14, width: 1.2, color: COLORS.pencil, passes: 1 });
+    } else if ((o.bag || look.bag) && !look.backpack && pose !== "push") {
+      rect(ctx, neckX - 4 - 12 * dir, neckY + 12, 9, 7, { fill: look.bag || o.bag, seed: s + 11, width: 1.6, overshoot: 1 });
+    }
+  }
+
+  // A head with optional hair / hat / glasses / headphones / beard.
+  // r = radius; face = draw eyes and smile (for bigger portraits)
+  function head(ctx, x, y, r, look, seed, face) {
+    look = look || {};
+    var w = Math.max(1.6, r * 0.33);
+    var ink = { seed: seed + 1, width: w * 1.1, wobble: r * 0.06 };
+    // things behind the head
+    if (look.hair === "long") {
+      line(ctx, x - r * 0.9, y - r * 0.3, x - r * 1.05, y + r * 1.1, Object.assign({}, ink, { seed: seed + 2 }));
+      line(ctx, x + r * 0.9, y - r * 0.3, x + r * 1.05, y + r * 1.1, Object.assign({}, ink, { seed: seed + 3 }));
+    }
+    if (look.hair === "pony") {
+      line(ctx, x + r * 0.7, y - r * 0.5, x + r * 1.7, y + r * 0.5, Object.assign({}, ink, { seed: seed + 4, width: w * 1.6 }));
+    }
+    circle(ctx, x, y, r, r, { fill: COLORS.white, seed: seed, width: w });
+    // hair on top
+    if (look.hair === "short" || look.hair === "long" || look.hair === "pony") {
+      line(ctx, x - r * 0.85, y - r * 0.45, x + r * 0.85, y - r * 0.7, Object.assign({}, ink, { seed: seed + 5, width: w * 1.3 }));
+      line(ctx, x - r * 0.6, y - r * 0.8, x + r * 0.6, y - r * 0.95, Object.assign({}, ink, { seed: seed + 6 }));
+    }
+    if (look.hair === "bun") {
+      circle(ctx, x, y - r * 1.15, r * 0.42, r * 0.38, { fill: COLORS.ink, seed: seed + 7, width: w * 0.8 });
+      line(ctx, x - r * 0.8, y - r * 0.55, x + r * 0.8, y - r * 0.6, Object.assign({}, ink, { seed: seed + 8 }));
+    }
+    // hats
+    if (look.hat === "cap") {
+      ctx.fillStyle = look.hatColor || COLORS.teal;
+      ctx.beginPath(); ctx.ellipse(x, y - r * 0.35, r * 1.02, r * 0.8, 0, Math.PI, Math.PI * 2); ctx.fill();
+      line(ctx, x - r * 1.05, y - r * 0.35, x + r * 1.8, y - r * 0.3, Object.assign({}, ink, { seed: seed + 9, width: w * 1.2 }));
+    }
+    if (look.hat === "beanie") {
+      rect(ctx, x - r * 1.02, y - r * 1.15, r * 2.04, r * 0.85, { fill: look.hatColor || COLORS.red, seed: seed + 10, width: w * 0.9, overshoot: r * 0.1 });
+      circle(ctx, x, y - r * 1.3, r * 0.3, r * 0.3, { fill: COLORS.white, seed: seed + 11, width: w * 0.8 });
+    }
+    // face (only for bigger portraits)
+    if (face) {
+      ctx.fillStyle = COLORS.ink;
+      ctx.beginPath(); ctx.arc(x - r * 0.35, y - r * 0.02, r * 0.09, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x + r * 0.35, y - r * 0.02, r * 0.09, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = COLORS.ink; ctx.lineWidth = w * 0.7; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.arc(x, y + r * 0.2, r * 0.35, 0.2 * Math.PI, 0.8 * Math.PI); ctx.stroke();
+    }
+    if (look.glasses) {
+      circle(ctx, x - r * 0.38, y - r * 0.02, r * 0.3, r * 0.27, { seed: seed + 12, width: w * 0.7 });
+      circle(ctx, x + r * 0.38, y - r * 0.02, r * 0.3, r * 0.27, { seed: seed + 13, width: w * 0.7 });
+    }
+    if (look.beard) {
+      ctx.fillStyle = "rgba(43,43,43,0.85)";
+      ctx.beginPath(); ctx.arc(x, y + r * 0.1, r * 0.92, 0.12 * Math.PI, 0.88 * Math.PI); ctx.closePath(); ctx.fill();
+      if (face) {
+        ctx.strokeStyle = COLORS.white; ctx.lineWidth = w * 0.6;
+        ctx.beginPath(); ctx.arc(x, y + r * 0.22, r * 0.3, 0.25 * Math.PI, 0.75 * Math.PI); ctx.stroke();
+      }
+    }
+    if (look.headphones) {
+      ctx.strokeStyle = COLORS.ink; ctx.lineWidth = w * 1.1; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.arc(x, y, r * 1.18, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
+      rect(ctx, x - r * 1.35, y - r * 0.3, r * 0.5, r * 0.75, { fill: look.headphones, seed: seed + 14, width: w * 0.7, overshoot: 0 });
+      rect(ctx, x + r * 0.85, y - r * 0.3, r * 0.5, r * 0.75, { fill: look.headphones, seed: seed + 15, width: w * 0.7, overshoot: 0 });
+    }
   }
 
   // Generic suitcase (w x h), feet at y
@@ -246,6 +315,6 @@
 
   BB.sketch = {
     C: COLORS, line: line, path: path, rect: rect, circle: circle, hatch: hatch, text: text,
-    paper: paper, ground: ground, stickman: stickman, suitcase: suitcase, car: car
+    paper: paper, ground: ground, stickman: stickman, head: head, suitcase: suitcase, car: car
   };
 })();

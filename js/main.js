@@ -38,6 +38,8 @@ var BB = window.BB || (window.BB = {});
   document.addEventListener("bb-synced", function () { BB.uiBoard.reload(); });
 
   BB.uiBoard.init().then(function () { BB.sync.kick(); });
+  BB.uiProfile.init();
+  document.addEventListener("bb-profile", function () { BB.uiBoard.reload(); });
 
   // Offline support: register the service worker (needs http(s), e.g. Live Server or GitHub Pages)
   if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {

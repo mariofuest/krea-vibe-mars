@@ -292,7 +292,7 @@ main {
 .tile-confirmed::before {
   content: "";
   position: absolute;
-  right: -7px; top: -10px;
+  left: -8px; top: -12px;
   width: 30px; height: 30px;
   z-index: 1;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M6 22 C10 25 13 29 16 33 C21 22 28 12 36 5' fill='none' stroke='%2311808C' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / contain;
@@ -484,3 +484,50 @@ body.no-scroll { overflow: hidden; }
 }
 .jump-tap:empty { display: none; }
 .jump-actions { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 10px; margin-top: auto; }
+
+/* ---------- Profile: character button, welcome dialog, tile stickers ---------- */
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+.me {
+  width: 44px; height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  rotate: -4deg;
+}
+.me img { width: 44px; height: 44px; display: block; }
+.me:empty::before { content: "?"; display: grid; place-items: center; width: 40px; height: 40px; border: var(--stroke) solid var(--c-ink); border-radius: 50%; font-size: 22px; }
+
+.welcome { max-height: 96vh; }
+.welcome #welcome-body { display: flex; flex-direction: column; gap: 10px; }
+.welcome-title { margin: 0; font-family: var(--font-title); font-weight: 700; font-size: 40px; line-height: 1; }
+.welcome-text { margin: 0; color: var(--c-text-muted); }
+.welcome-label { display: flex; flex-direction: column; gap: 2px; margin: 4px 0 0; font-size: 17px; color: var(--c-text-muted); }
+.welcome-name { margin-top: 2px; }
+.avatar-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.avatar-pick {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 8px 4px 6px;
+  background: var(--c-surface);
+  border: var(--stroke) solid var(--c-ink);
+  border-radius: var(--sketch-2);
+  font: inherit; font-size: 15px; line-height: 1.1; color: var(--c-ink);
+  cursor: pointer;
+}
+.avatar-pick:nth-child(2n) { border-radius: var(--sketch-3); }
+.avatar-pick img { width: 64px; height: 64px; }
+.avatar-pick[aria-pressed="true"] {
+  background: #FFF6C7;
+  box-shadow: 0 0 0 3px var(--c-accent);
+  rotate: -1.5deg;
+}
+
+  .tile-avatar {
+  position: absolute;
+  right: -7px; bottom: -8px;
+  width: 26px; height: 26px;
+  z-index: 1;
+  rotate: 6deg;
+  pointer-events: none;
+}
+@media (min-width: 480px) { .tile-avatar { width: 32px; height: 32px; } }

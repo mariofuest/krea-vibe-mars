@@ -23,6 +23,9 @@ Shared notes for this team and its AI agents. Agents: read this at the start of 
 - Mini-games are drawn in the same sketch style (stick figures, marker lines on paper), each with its own mechanic (user wish: more complex, more varied).
 - No in-app warning about photographing strangers: that note goes into README (user wish).
 - Field titles carry soft hyphens; use `fields.plainTitle()` for messages/posts.
+- First start: enter name + pick one of 6 sketch characters (user wish). Portrait sticker shows on claimed tiles; runner in mini-games wears the same look. Tap your portrait (top right) to change.
+- No rarity labels on tiles or in the sheet, only points (user wish). Rarity still drives draw weight and points.
+- New field "Ganz neuer Grund" (creative: invent a new delay reason). "Stellwerksstörung" uses mini-game "Weichen stellen".
 
 ## Phases
 - [x] 0 Skeleton: design tokens, self-hosted Inter, manifest, service worker
@@ -34,6 +37,7 @@ Shared notes for this team and its AI agents. Agents: read this at the start of 
   - platform: find your car (reversed order), tap in front of its door to board; overshoot = turn around
   - connection: platformer with stairs/gaps/people, train departs on a timer
   - clean ("Toilette defekt"): tap dirt to wipe, tap flies, stink meter
+  - switch ("Stellwerksstörung"): route 8 trains by colour + symbol, tracks get re-assigned twice; needs reaction < ~0.6 s
 - [ ] 4 Supabase: schema + RLS, magic link, "Ich steige ein", sync, Funkloch-Bonus
 - [ ] 5 Stellwerk: confirm/fake, comfort reactions, tips
 - [ ] 6 Leaderboard, Teams posts (edge functions), delete-my-data page
@@ -44,7 +48,8 @@ Shared notes for this team and its AI agents. Agents: read this at the start of 
 - `style.css`: design tokens (top) and styling
 - `js/main.js`: wiring, online indicator, service worker registration
 - `js/rng.js`, `js/fields.js` (pool), `js/board.js` (draw, bingo, score), `js/scoring.js` (comfort, dead-zone bonus): pure logic, usable in Node
-- `js/profile.js`: local board seed; `js/ui-board.js`: board screen + field sheet
+- `js/profile.js`: name, character, board seed (localStorage); `js/avatars.js`: the 6 characters + portrait rendering; `js/ui-profile.js`: welcome/profile dialog
+- `js/ui-board.js`: board screen + field sheet
 - `js/queue.js` (sync queue, pure), `js/db.js` (Dexie tables), `js/photo.js` (compress, strips EXIF), `js/claims.js` (own claims), `js/sync.js` (sends queue when online; sender is plugged in in Phase 4)
 - `lib/dexie.min.js`: Dexie 4.0.8
 - `js/jump/sketch.js`: hand-drawn drawing helpers (wobbly lines, rects, circles, hatching, stick figure, suitcase, train car)

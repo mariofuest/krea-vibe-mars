@@ -30,7 +30,10 @@
       </svg>
       <span class="logo-text">Bahn<span class="logo-dash">-</span>Bingo</span>
     </div>
-    <div id="net" class="net" role="status" aria-live="polite">…</div>
+    <div class="topbar-right">
+      <div id="net" class="net" role="status" aria-live="polite">…</div>
+      <button id="me" class="me" type="button" aria-label="Profil"></button>
+    </div>
   </header>
 
   <div class="announcement" role="note">
@@ -69,6 +72,10 @@
     <p class="intro">Eine volle Reihe, Spalte oder Diagonale ist ein Bingo (+50). Felder zählen voll, sobald ein Kollege sie bestätigt. Auch „Zug fährt“ muss einmal angetippt werden.</p>
   </main>
 
+  <dialog id="welcome" class="sheet welcome">
+    <div id="welcome-body"></div>
+  </dialog>
+
   <dialog id="sheet" class="sheet">
     <div id="sheet-body"></div>
     <button id="sheet-close" class="btn btn-ghost" type="button">Schließen</button>
@@ -99,6 +106,8 @@
   <script src="js/jump/level-connection.js"></script>
   <script src="js/jump/level-clean.js"></script>
   <script src="js/jump/level-switch.js"></script>
+  <script src="js/avatars.js"></script>
+  <script src="js/ui-profile.js"></script>
   <script src="js/ui-board.js"></script>
   <script src="js/main.js"></script>
 </body>

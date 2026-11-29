@@ -64,6 +64,8 @@
 
     var grid = document.getElementById("board");
     grid.textContent = "";
+    var me = BB.profile.load();
+    var avatarUrl = me.avatar ? BB.avatars.portraitUrl(me.avatar) : null;
     ids.forEach(function (id, i) {
       var f = BB.fields.byId(id);
       var s = st[i];
@@ -77,6 +79,13 @@
       tile.appendChild(el("span", "tile-title", f.title));
       var a = BB.fields.mvpAction(f);
       tile.appendChild(el("span", "tile-bottom", s === "open" ? ACTION_LABEL[a.type] : STATE_LABEL[s]));
+      // your character sticker on claimed tiles
+      if (s !== "open" && avatarUrl) {
+        var av = el("img", "tile-avatar");
+        av.src = avatarUrl;
+        av.alt = "";
+        tile.appendChild(av);
+      }
       tile.setAttribute("aria-label", f.title + ", " + STATE_LABEL[s]);
       grid.appendChild(tile);
     });
