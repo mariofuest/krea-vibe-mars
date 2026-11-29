@@ -215,7 +215,8 @@
       body.appendChild(el("p", "sheet-note", "Das Mini-Spiel ist noch nicht da."));
       return;
     }
-    body.appendChild(el("p", "sheet-note", "5–10 Sekunden. Tippen = Springen. Daneben? Sofort nochmal."));
+    var lvl = BB.jump.level(action.level);
+    body.appendChild(el("p", "sheet-note", (lvl ? lvl.hint + " " : "") + "Daneben? Sofort nochmal."));
     body.appendChild(button("btn-primary", "Los geht's", function () {
       closeSheet();
       BB.jump.play(action.level).then(function (run) {

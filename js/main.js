@@ -7,7 +7,17 @@ var BB = window.BB || (window.BB = {});
   var annText = document.querySelector(".announcement-text");
   var annBox = document.querySelector(".announcement");
   var annTimer = null;
-  var DEFAULT_ANN = annText.textContent;
+  // a different friendly announcement every time the app opens
+  var GREETINGS = [
+    "Information zu Ihrem Spiel: Bahn-Bingo funktioniert auch ohne Netz. Wir bitten um Ihr Verständnis.",
+    "Wegen einer Verzögerung im Betriebsablauf beginnt Ihr Spiel heute pünktlich.",
+    "Bitte beachten Sie: Das Bingo hält heute in umgekehrter Wagenreihung.",
+    "Wir begrüßen Sie herzlich an Bord. Kaffee gibt es heute nur virtuell, Trost aber reichlich.",
+    "Information: Ihr Anschluss wartet. Zumindest dieser hier.",
+    "Reisende mit Funkloch: Ihre Felder werden später nachgereicht. Das ist ein Feature."
+  ];
+  var DEFAULT_ANN = GREETINGS[Math.floor(Math.random() * GREETINGS.length)];
+  annText.textContent = DEFAULT_ANN;
   BB.announce = function (text) {
     annText.textContent = text;
     annBox.classList.add("announcement-new");
