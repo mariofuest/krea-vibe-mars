@@ -38,7 +38,7 @@ Shared notes for this team and its AI agents. Agents: read this at the start of 
   - connection ("Anschluss verpasst"): platformer with stairs/gaps/people, train departs on a timer
   - clean ("Toilette defekt"): wipe dirt, shoo flies, stink meter; avg human ~100 %, lazy ~3 %
   - switch ("Stellwerksstörung"): coloured train + black symbol -> matching track; 7 trains, 3 mistakes allowed, one re-assignment
-  - staff ("Personal fehlt"): 3 trains need Lok+Zub; 8 staff with punctuality 90/70/50/30 %, dice decides on dispatch (3 s late); crossing paths bump; score = fewest taps (6 perfect). Smart ~88 %, random ~28 %
+  - staff ("Personal fehlt"), v2: tap a person, then a train (= 1 order). 3 trains leave at 10/15/20 s, each needs Lok+Zub. 8 staff: punctuality 90/70/50/30 % (pie) + walking distance (footprints). Dice on dispatch: on time or 4 s late. Preview per train while a person is selected: sicher / x % / zu spät. One person goes off shift. Fast-forward when all secured. Score = orders (6 = 3 stars). Bots: thinker 96 %, random 13 %.
   - Test "every mini-game can be reached through at least one field" guards the field mapping. ~3 games per monthly board on average.
 - [ ] 4 Supabase: schema + RLS, magic link, "Ich steige ein", sync, Funkloch-Bonus
 - [ ] 5 Stellwerk: confirm/fake, comfort reactions, tips
