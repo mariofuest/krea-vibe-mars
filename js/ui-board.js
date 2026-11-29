@@ -1,14 +1,15 @@
-// Board screen: departure-board tiles, score display and the field detail sheet.
-// Phase 1: field states are a local demo (tap "Demo: Status wechseln"). Phase 2 replaces this with real claims.
+// Board screen: departure-board tiles, score display and the field sheet (claim a field).
 
 (function () {
   var BB = window.BB;
   var MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
-  var ACTION_LABEL = { photo: "Foto", creative: "Text", jump: "Spiel" };
+  var ACTION_LABEL = { photo: "Foto", creative: "Text", jump: "Spiel", free: "Antippen" };
   var STATE_LABEL = { open: "offen", submitted: "eingereicht", confirmed: "bestätigt" };
-  var NEXT_STATE = { open: "submitted", submitted: "confirmed", confirmed: "open" };
+  var TEXT_MAX = 280;
 
-  var ids, states, month, demoKey;
+  var ids, month;
+  var claimsByCell = {};
+  var openUrls = [];
 
   function el(tag, cls, text) {
     var e = document.createElement(tag);
@@ -16,20 +17,37 @@
     if (text != null) e.textContent = text;
     return e;
   }
-
-  function loadStates() {
-    try { var s = JSON.parse(localStorage.getItem(demoKey)); if (s && s.length === 16) return s; } catch (e) {}
-    return new Array(16).fill("open");
-  }
-  function saveStates() {
-    try { localStorage.setItem(demoKey, JSON.stringify(states)); } catch (e) {}
+  function button(cls, text, onClick) {
+    var b = el("button", "btn " + cls, text);
+    b.type = "button";
+    b.addEventListener("click", onClick);
+    return b;
   }
 
-  function renderHeader(score) {
+  function stateOf(i) {
+    var c = claimsByCell[i];
+    if (!c) return "open";
+    return c.confirmed ? "confirmed" : "submitted";
+  }
+  function states() {
+    var s = [];
+    for (var i = 0; i < 16; i++) s.push(stateOf(i));
+    return s;
+  }
+
+  function reload() {
+    return BB.claims.forMonth(month).then(function (list) {
+      claimsByCell = {};
+      list.forEach(function (c) { if (ids[c.cell] === c.fieldId) claimsByCell[c.cell] = c; });
+      render();
+    });
+  }
+
+  function renderHeader(score, st) {
     var d = new Date();
     document.getElementById("disp-month").textContent = MONTHS[d.getMonth()].slice(0, 3);
     document.getElementById("disp-title").textContent = "Dein Board · " + MONTHS[d.getMonth()] + " " + d.getFullYear();
-    var done = states.filter(function (s) { return s === "confirmed"; }).length;
+    var done = st.filter(function (s) { return s === "confirmed"; }).length;
     document.getElementById("disp-sub").textContent =
       done + (done === 1 ? " Feld" : " Felder") + " · " + score.bingos + (score.bingos === 1 ? " Bingo" : " Bingos");
     document.getElementById("disp-points").textContent = score.total;
@@ -39,7 +57,8 @@
   }
 
   function render() {
-    var score = BB.board.score(ids, states);
+    var st = states();
+    var score = BB.board.score(ids, st);
     var inBingo = {};
     score.bingoLines.forEach(function (line) { line.forEach(function (i) { inBingo[i] = true; }); });
 
@@ -47,8 +66,8 @@
     grid.textContent = "";
     ids.forEach(function (id, i) {
       var f = BB.fields.byId(id);
-      var st = f.free ? "confirmed" : states[i];
-      var tile = el("button", "tile tile-" + st + (f.free ? " tile-free" : "") + (inBingo[i] ? " in-bingo" : ""));
+      var s = st[i];
+      var tile = el("button", "tile tile-" + s + (f.free ? " tile-free" : "") + (inBingo[i] ? " in-bingo" : ""));
       tile.type = "button";
       tile.dataset.index = i;
 
@@ -57,46 +76,187 @@
         f.free ? "gratis" : BB.fields.RARITY[f.rarity].label));
       if (!f.free) top.appendChild(el("span", "tile-points", BB.fields.RARITY[f.rarity].points));
       tile.appendChild(top);
-
       tile.appendChild(el("span", "tile-title", f.title));
-
       var a = BB.fields.mvpAction(f);
-      tile.appendChild(el("span", "tile-bottom", f.free ? "✓" : (st === "open" ? ACTION_LABEL[a.type] : STATE_LABEL[st])));
-
-      tile.setAttribute("aria-label", f.title + ", " + (f.free ? "Gratis-Feld" : STATE_LABEL[st]));
+      tile.appendChild(el("span", "tile-bottom", s === "open" ? ACTION_LABEL[a.type] : STATE_LABEL[s]));
+      tile.setAttribute("aria-label", f.title + ", " + STATE_LABEL[s]);
       grid.appendChild(tile);
     });
 
-    renderHeader(score);
+    renderHeader(score, st);
+    return score;
+  }
+
+  // ---------- sheet ----------
+
+  function closeSheet() {
+    var dlg = document.getElementById("sheet");
+    if (dlg.open) dlg.close();
+  }
+  function releaseUrls() {
+    openUrls.forEach(function (u) { URL.revokeObjectURL(u); });
+    openUrls = [];
+  }
+
+  function afterSubmit(i, before) {
+    return reload().then(function () {
+      closeSheet();
+      var after = BB.board.score(ids, states());
+      var msg = navigator.onLine
+        ? "Eingereicht! Jetzt fehlt nur noch ein Kollege, der es bestätigt."
+        : "Eingereicht und sicher gespeichert. Wird gesendet, sobald wieder Netz da ist.";
+      if (after.pendingBingos > before.pendingBingos) msg = "Bingo in Sicht! Sobald die Felder bestätigt sind, gibt's +50.";
+      BB.announce(msg);
+    });
+  }
+
+  function submit(i, data) {
+    var before = BB.board.score(ids, states());
+    data.month = month;
+    data.fieldId = ids[i];
+    data.cell = i;
+    return BB.claims.submit(data).then(function () { return afterSubmit(i, before); }, function (err) {
+      console.error(err);
+      BB.announce("Speichern hat nicht geklappt. Bitte nochmal versuchen.");
+    });
+  }
+
+  function photoForm(i, body) {
+    var blob = null;
+    var label = el("label", "btn btn-primary", "Foto aufnehmen");
+    var input = el("input");
+    input.type = "file";
+    input.accept = "image/*";
+    input.setAttribute("capture", "environment");
+    input.className = "visually-hidden";
+    label.appendChild(input);
+
+    var preview = el("div", "photo-preview");
+    preview.hidden = true;
+    var send = button("btn-secondary", "Einreichen", function () {
+      if (blob) { send.disabled = true; submit(i, { type: "photo", photoBlob: blob }); }
+    });
+    send.disabled = true;
+
+    input.addEventListener("change", function () {
+      var file = input.files && input.files[0];
+      if (!file) return;
+      label.firstChild.textContent = "Wird verkleinert …";
+      BB.photo.compress(file).then(function (b) {
+        blob = b;
+        releaseUrls();
+        var url = URL.createObjectURL(b);
+        openUrls.push(url);
+        preview.textContent = "";
+        var img = el("img");
+        img.src = url;
+        img.alt = "Dein Foto";
+        preview.appendChild(img);
+        preview.appendChild(el("span", "sheet-note", Math.round(b.size / 1024) + " KB, ohne Standortdaten"));
+        preview.hidden = false;
+        label.firstChild.textContent = "Anderes Foto";
+        send.disabled = false;
+      }, function () {
+        label.firstChild.textContent = "Foto aufnehmen";
+        BB.announce("Das Bild konnte nicht gelesen werden. Versuch ein anderes.");
+      });
+    });
+
+    body.appendChild(label);
+    body.appendChild(preview);
+    body.appendChild(send);
+  }
+
+  function textForm(i, body) {
+    var ta = el("textarea", "text-input");
+    ta.maxLength = TEXT_MAX;
+    ta.rows = 4;
+    ta.placeholder = "Deine Antwort …";
+    var count = el("span", "sheet-note text-count", "0 / " + TEXT_MAX);
+    var send = button("btn-secondary", "Einreichen", function () {
+      var t = ta.value.trim();
+      if (t) { send.disabled = true; submit(i, { type: "creative", text: t }); }
+    });
+    send.disabled = true;
+    ta.addEventListener("input", function () {
+      count.textContent = ta.value.length + " / " + TEXT_MAX;
+      send.disabled = !ta.value.trim();
+    });
+    body.appendChild(ta);
+    body.appendChild(count);
+    body.appendChild(send);
+  }
+
+  function jumpForm(i, body, action) {
+    if (!BB.jump) {
+      body.appendChild(el("p", "sheet-note", "Das Mini-Spiel ist noch nicht da."));
+      return;
+    }
+    body.appendChild(el("p", "sheet-note", "5–10 Sekunden. Tippen = Springen. Daneben? Sofort nochmal."));
+    body.appendChild(button("btn-primary", "Los geht's", function () {
+      closeSheet();
+      BB.jump.play(action.level).then(function (run) {
+        if (run) submit(i, { type: "jump", run: run });
+      });
+    }));
+  }
+
+  function showClaim(i, claim, body) {
+    var st = stateOf(i);
+    body.appendChild(el("p", "sheet-status status-" + st,
+      st === "confirmed" ? "Bestätigt. Zählt voll." : "Eingereicht. Wartet auf einen Kollegen, der es bestätigt."));
+    body.appendChild(el("p", "sheet-note", claim.synced ? "Gesendet." : "Noch auf diesem Gerät. Wird gesendet, sobald Netz da ist."));
+
+    if (claim.text) body.appendChild(el("blockquote", "claim-text", claim.text));
+    if (claim.run) body.appendChild(el("p", "claim-text", "Geschafft in " + (claim.run.ms / 1000).toFixed(1) + " s"));
+    if (claim.photoId) {
+      var wrap = el("div", "photo-preview");
+      body.appendChild(wrap);
+      BB.claims.photoUrl(claim.photoId).then(function (url) {
+        if (!url) return;
+        openUrls.push(url);
+        var img = el("img");
+        img.src = url;
+        img.alt = "Dein Foto";
+        wrap.appendChild(img);
+      });
+    }
+
+    if (!claim.synced) {
+      body.appendChild(button("btn-ghost", "Zurückziehen", function () {
+        BB.claims.withdraw(claim).then(reload).then(closeSheet);
+      }));
+    }
+    if (!claim.confirmed) {
+      // TEST ONLY until colleagues can confirm (Phase 5)
+      body.appendChild(button("btn-ghost btn-test", "Test: Bestätigung durch Kollegen simulieren", function () {
+        BB.claims.simulateConfirm(claim).then(reload).then(closeSheet);
+      }));
+    }
   }
 
   function openSheet(i) {
+    releaseUrls();
     var f = BB.fields.byId(ids[i]);
+    var a = BB.fields.mvpAction(f);
     var dlg = document.getElementById("sheet");
     var body = document.getElementById("sheet-body");
     body.textContent = "";
 
-    body.appendChild(el("p", "sheet-kicker", f.free ? "Gratis-Feld" : f.category + " · " + BB.fields.RARITY[f.rarity].label + " · " + BB.fields.RARITY[f.rarity].points + " Punkte"));
+    body.appendChild(el("p", "sheet-kicker", f.free
+      ? "Gratis-Feld · zählt fürs Bingo"
+      : f.category + " · " + BB.fields.RARITY[f.rarity].label + " · " + BB.fields.RARITY[f.rarity].points + " Punkte"));
     body.appendChild(el("h2", "sheet-title", f.title));
 
-    if (f.free) {
-      body.appendChild(el("p", null, "Der Zug fährt. Das allein ist schon ein Feld wert. Zählt automatisch."));
+    var claim = claimsByCell[i];
+    if (claim) {
+      showClaim(i, claim, body);
     } else {
-      var a = BB.fields.mvpAction(f);
-      body.appendChild(el("p", "sheet-action", ACTION_LABEL[a.type] + ": " + a.prompt));
-      if (a.type === "photo") body.appendChild(el("p", "sheet-note", "Bitte keine fremden Personen fotografieren."));
-      body.appendChild(el("p", "sheet-status", "Status: " + STATE_LABEL[states[i]]));
-      body.appendChild(el("p", "sheet-note", "Freispielen kommt in Phase 2. Zum Ausprobieren kannst du den Status hier durchschalten."));
-
-      var demo = el("button", "btn btn-secondary", "Demo: Status wechseln");
-      demo.type = "button";
-      demo.addEventListener("click", function () {
-        states[i] = NEXT_STATE[states[i]];
-        saveStates();
-        render();
-        openSheet(i);
-      });
-      body.appendChild(demo);
+      body.appendChild(el("p", "sheet-action", (a.type === "free" ? "" : ACTION_LABEL[a.type] + ": ") + a.prompt));
+      if (a.type === "free") body.appendChild(button("btn-primary", "Ich bin drin. Abhaken!", function () { submit(i, { type: "free" }); }));
+      else if (a.type === "photo") photoForm(i, body);
+      else if (a.type === "creative") textForm(i, body);
+      else if (a.type === "jump") jumpForm(i, body, a);
     }
 
     if (!dlg.open) dlg.showModal();
@@ -105,9 +265,7 @@
   function init() {
     var profile = BB.profile.load();
     month = BB.board.monthKey();
-    demoKey = "bb-demo-states-" + month;
     ids = BB.board.generateBoard(profile.boardSeed, month);
-    states = loadStates();
 
     document.getElementById("board").addEventListener("click", function (e) {
       var tile = e.target.closest(".tile");
@@ -115,12 +273,16 @@
     });
 
     var dlg = document.getElementById("sheet");
-    document.getElementById("sheet-close").addEventListener("click", function () { dlg.close(); });
-    // tap on the dark backdrop closes the sheet
-    dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
+    document.getElementById("sheet-close").addEventListener("click", closeSheet);
+    dlg.addEventListener("click", function (e) { if (e.target === dlg) closeSheet(); });
+    dlg.addEventListener("close", releaseUrls);
+
+    // clean up the old Phase 1 demo states
+    try { localStorage.removeItem("bb-demo-states-" + month); } catch (e) {}
 
     render();
+    return reload();
   }
 
-  BB.uiBoard = { init: init };
+  BB.uiBoard = { init: init, reload: reload };
 })();

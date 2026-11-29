@@ -85,14 +85,15 @@
     });
   }
 
-  // states: array of 16 strings: "open" | "submitted" | "confirmed" (free field counts as confirmed).
+  // states: array of 16 strings: "open" | "submitted" | "confirmed".
+  // The free field must be tapped too; it gives no points but counts for bingo.
   // Only confirmed fields count fully. "pending" = what you'd get once everything submitted is confirmed.
   function score(ids, states) {
     var confirmed = [], reachable = [];
     var fieldPoints = 0, pendingFieldPoints = 0;
     for (var i = 0; i < CELLS; i++) {
       var f = fields.byId(ids[i]);
-      var st = f && f.free ? "confirmed" : (states[i] || "open");
+      var st = states[i] || "open";
       confirmed.push(st === "confirmed");
       reachable.push(st === "confirmed" || st === "submitted");
       var pts = f && f.rarity ? fields.RARITY[f.rarity].points : 0;

@@ -17,11 +17,14 @@ Shared notes for this team and its AI agents. Agents: read this at the start of 
 - EXIF is removed by re-drawing the photo on a canvas when compressing.
 - Public repo: no real colleague names, no secrets (Teams webhook only as Supabase secret).
 - Design: own logo, no DB/E.ON marks. Colours as CSS variables at top of `style.css`.
+- "Zug fährt" must be tapped actively (claim type "free", 0 points, counts for bingo, colleagues can react/confirm).
+- No in-app warning about photographing strangers: that note goes into README (user wish).
+- Field titles carry soft hyphens; use `fields.plainTitle()` for messages/posts.
 
 ## Phases
 - [x] 0 Skeleton: design tokens, self-hosted Inter, manifest, service worker
 - [x] 1 Board offline (pool, weighted draw, bingo, points, tests). Field states are a local demo toggle until Phase 2.
-- [ ] 2 Claims offline (photo, creative text, IndexedDB queue)
+- [x] 2 Claims offline (photo, creative text, free-field tap, IndexedDB queue). Button "Test: Bestätigung simulieren" is TEST ONLY until Phase 5.
 - [ ] 3 Jump-and-run (4 levels, canvas)
 - [ ] 4 Supabase: schema + RLS, magic link, "Ich steige ein", sync, Funkloch-Bonus
 - [ ] 5 Stellwerk: confirm/fake, comfort reactions, tips
@@ -34,6 +37,8 @@ Shared notes for this team and its AI agents. Agents: read this at the start of 
 - `js/main.js`: wiring, online indicator, service worker registration
 - `js/rng.js`, `js/fields.js` (pool), `js/board.js` (draw, bingo, score), `js/scoring.js` (comfort, dead-zone bonus): pure logic, usable in Node
 - `js/profile.js`: local board seed; `js/ui-board.js`: board screen + field sheet
+- `js/queue.js` (sync queue, pure), `js/db.js` (Dexie tables), `js/photo.js` (compress, strips EXIF), `js/claims.js` (own claims), `js/sync.js` (sends queue when online; sender is plugged in in Phase 4)
+- `lib/dexie.min.js`: Dexie 4.0.8
 - `tests/`: run `node --test tests/`
 - `sw.js`: offline cache. **Add every new file to `FILES` and bump `VERSION`.**
 - `manifest.webmanifest`, `assets/icon.svg`: install as app

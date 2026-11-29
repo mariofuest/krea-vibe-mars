@@ -140,7 +140,7 @@ main {
   border-radius: var(--radius);
   padding: 14px 16px;
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 12px;
   align-items: center;
   font-variant-numeric: tabular-nums;
@@ -169,13 +169,15 @@ main {
 .board {
   margin-top: 14px;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
   padding: 8px;
   background: var(--c-display-bg);
   border-radius: var(--radius);
 }
 .tile {
+  min-width: 0;
+  width: 100%;
   position: relative;
   min-height: 92px;
   aspect-ratio: 1 / 1.15;
@@ -198,12 +200,12 @@ main {
 .tile-top { display: flex; justify-content: space-between; gap: 4px; font-size: 9px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--c-display-muted); }
 .tile-points { font-variant-numeric: tabular-nums; }
 .tile-title {
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 650;
   line-height: 1.2;
   hyphens: auto;
   -webkit-hyphens: auto;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .tile-bottom { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--c-display-muted); }
 
@@ -265,3 +267,46 @@ main {
 .sheet-note { font-size: 14px; color: var(--c-text-muted); }
 .sheet-status { font-size: 14px; }
 .sheet .btn { margin-top: 8px; }
+
+/* Phase 2: claiming */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+label.btn { display: flex; align-items: center; justify-content: center; position: relative; }
+.btn:disabled { opacity: 0.45; cursor: default; }
+.btn-test { font-size: 13px; font-weight: 600; min-height: 40px; color: var(--c-text-muted); border-style: dashed; }
+
+.photo-preview { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+.photo-preview img { width: 100%; max-height: 40vh; object-fit: contain; border-radius: 10px; background: var(--c-display-bg); }
+
+.text-input {
+  width: 100%;
+  margin-top: 6px;
+  padding: 12px;
+  border: 1px solid var(--c-line);
+  border-radius: 10px;
+  background: var(--c-bg);
+  color: var(--c-text);
+  font: inherit;
+  font-size: 16px; /* 16px stops iOS from zooming in */
+  resize: vertical;
+}
+.text-input:focus { outline: 2px solid var(--c-accent-2); outline-offset: 1px; }
+.text-count { align-self: flex-end; }
+
+.claim-text { margin: 4px 0; padding: 10px 12px; border-left: 4px solid var(--c-accent-2); background: var(--c-bg); border-radius: 6px; }
+.status-submitted { color: #8A6D00; font-weight: 650; }
+.status-confirmed { color: var(--c-accent-2-dark); font-weight: 650; }
+@media (prefers-color-scheme: dark) {
+  .status-submitted { color: var(--c-delay); }
+  .status-confirmed { color: var(--c-accent-2); }
+}
+
+.announcement { transition: background-color 0.4s ease; }
+.announcement-new { background: var(--c-accent-dark); }
+.sheet { max-height: 92vh; overflow-y: auto; }
+
+/* Narrow phones: a bit more room for long German words */
+@media (max-width: 419px) {
+  .board { padding: 6px; gap: 5px; }
+  .tile { padding: 5px 4px; }
+  .tile-title { font-size: 10.5px; letter-spacing: -0.015em; }
+}

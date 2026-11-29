@@ -73,7 +73,7 @@ test("multiple bingos and full board", function () {
   assert.strictEqual(board.findBingos(marks(all)).length, 10);
 });
 
-test("score: only confirmed fields count, submitted are pending, free field counts", function () {
+test("score: only confirmed fields count, submitted are pending, free field must be tapped", function () {
   var ids = board.generateBoard("score", "2026-11");
   var freeAt = ids.indexOf(fields.FREE.id);
   var states = new Array(16).fill("open");
@@ -81,7 +81,7 @@ test("score: only confirmed fields count, submitted are pending, free field coun
   assert.strictEqual(s0.total, 0);
   assert.strictEqual(s0.bingos, 0);
 
-  // confirm the whole row that contains the free field
+  // confirm the row that contains the free field, except the free field itself
   var row = Math.floor(freeAt / 4);
   var expected = 0;
   for (var c = 0; c < 4; c++) {
@@ -90,6 +90,13 @@ test("score: only confirmed fields count, submitted are pending, free field coun
     states[i] = "confirmed";
     expected += fields.RARITY[fields.byId(ids[i]).rarity].points;
   }
+  assert.strictEqual(board.score(ids, states).bingos, 0, "untapped free field blocks the bingo");
+  assert.strictEqual(board.score(ids, states).pendingBingos, 0);
+
+  states[freeAt] = "submitted";
+  assert.strictEqual(board.score(ids, states).pending, board.BINGO_BONUS, "tapped but unconfirmed: bingo is pending");
+
+  states[freeAt] = "confirmed";
   var s1 = board.score(ids, states);
   assert.strictEqual(s1.bingos, 1);
   assert.strictEqual(s1.fieldPoints, expected);
@@ -115,6 +122,7 @@ test("pool has 29 unique fields; unbuilt jump levels fall back to photo", functi
   assert.strictEqual(new Set(fields.POOL.map(function (f) { return f.id; })).size, 29);
   assert.strictEqual(fields.mvpAction(fields.byId("baum")).type, "photo");
   assert.strictEqual(fields.mvpAction(fields.byId("tuerstoerung")).type, "jump");
+  assert.strictEqual(fields.mvpAction(fields.FREE).type, "free");
 });
 
 test("month and season keys", function () {

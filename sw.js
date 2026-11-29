@@ -2,7 +2,7 @@
 // Strategy: try the network briefly (so updates arrive), fall back to the cached copy.
 // When you add a new file to the app, add it to FILES and bump VERSION.
 
-var VERSION = "bb-v2";
+var VERSION = "bb-v3";
 var FILES = [
   "./",
   "index.html",
@@ -10,11 +10,17 @@ var FILES = [
   "manifest.webmanifest",
   "assets/icon.svg",
   "assets/fonts/inter-latin-wght.woff2",
+  "lib/dexie.min.js",
   "js/rng.js",
   "js/fields.js",
   "js/board.js",
   "js/scoring.js",
+  "js/queue.js",
+  "js/db.js",
   "js/profile.js",
+  "js/photo.js",
+  "js/claims.js",
+  "js/sync.js",
   "js/ui-board.js",
   "js/main.js"
 ];

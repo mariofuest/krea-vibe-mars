@@ -53,7 +53,7 @@
       <li><span class="swatch swatch-submitted"></span>eingereicht, wartet auf Kollegen</li>
       <li><span class="swatch swatch-confirmed"></span>bestätigt</li>
     </ul>
-    <p class="intro">Eine volle Reihe, Spalte oder Diagonale ist ein Bingo (+50). Felder zählen voll, sobald ein Kollege sie bestätigt.</p>
+    <p class="intro">Eine volle Reihe, Spalte oder Diagonale ist ein Bingo (+50). Felder zählen voll, sobald ein Kollege sie bestätigt. Auch „Zug fährt“ muss einmal angetippt werden.</p>
   </main>
 
   <dialog id="sheet" class="sheet">
@@ -67,11 +67,17 @@
   </footer>
 
   <!-- Load order matters: helpers first, main.js last. -->
+  <script src="lib/dexie.min.js"></script>
   <script src="js/rng.js"></script>
   <script src="js/fields.js"></script>
   <script src="js/board.js"></script>
   <script src="js/scoring.js"></script>
+  <script src="js/queue.js"></script>
+  <script src="js/db.js"></script>
   <script src="js/profile.js"></script>
+  <script src="js/photo.js"></script>
+  <script src="js/claims.js"></script>
+  <script src="js/sync.js"></script>
   <script src="js/ui-board.js"></script>
   <script src="js/main.js"></script>
 </body>

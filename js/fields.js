@@ -2,6 +2,7 @@
 // rarity: "common" | "medium" | "rare" | "legendary"
 // action: { type: "photo" | "creative" | "jump", prompt, level? }
 // Jump-and-run levels that are not built yet fall back to a photo proof (see mvpAction).
+// Titles contain soft hyphens (\u00AD) so long words break nicely on small tiles.
 
 (function (root, factory) {
   var mod = factory();
@@ -30,48 +31,53 @@
   var C = "Verspätungsgrund", Z = "Zug-Zustand", L = "Legendär";
 
   var POOL = [
-    { id: "betriebsablauf",   title: "Verzögerung im Betriebsablauf",   category: C, rarity: "common", action: photo("Foto der Anzeigetafel") },
-    { id: "bereitstellung",   title: "Verspätete Bereitstellung",       category: C, rarity: "common", action: photo("Foto der Anzeigetafel") },
+    { id: "betriebsablauf",   title: "Verzögerung im Betriebs\u00ADablauf",   category: C, rarity: "common", action: photo("Foto der Anzeigetafel") },
+    { id: "bereitstellung",   title: "Verspätete Bereit\u00ADstellung",       category: C, rarity: "common", action: photo("Foto der Anzeigetafel") },
     { id: "vorherige-fahrt",  title: "Verspätung aus vorheriger Fahrt", category: C, rarity: "common", action: photo("Foto der Anzeigetafel") },
-    { id: "vorausfahrend",    title: "Vorausfahrender Zug",             category: C, rarity: "common", action: jump("overtake", "Überholen") },
-    { id: "anschlussreisende",title: "Warten auf Anschlussreisende",    category: C, rarity: "common", action: creative("Wer kommt da wohl?") },
-    { id: "bauarbeiten",      title: "Bauarbeiten",                     category: C, rarity: "common", action: photo("Foto der Baustelle") },
-    { id: "signalstoerung",   title: "Signalstörung",                   category: C, rarity: "medium", action: jump("signal", "Ampel-Timing") },
-    { id: "stellwerk",        title: "Stellwerksstörung",               category: C, rarity: "medium", action: creative("Erklär ein Stellwerk in einem Satz.") },
+    { id: "vorausfahrend",    title: "Voraus\u00ADfahrender Zug",             category: C, rarity: "common", action: jump("overtake", "Überholen") },
+    { id: "anschlussreisende",title: "Warten auf Anschluss\u00ADreisende",    category: C, rarity: "common", action: creative("Wer kommt da wohl?") },
+    { id: "bauarbeiten",      title: "Bau\u00ADarbeiten",                     category: C, rarity: "common", action: photo("Foto der Baustelle") },
+    { id: "signalstoerung",   title: "Signal\u00ADstörung",                   category: C, rarity: "medium", action: jump("signal", "Ampel-Timing") },
+    { id: "stellwerk",        title: "Stellwerks\u00ADstörung",               category: C, rarity: "medium", action: creative("Erklär ein Stellwerk in einem Satz.") },
     { id: "reparatur",        title: "Reparatur am Zug",                category: C, rarity: "medium", action: jump("tools", "Werkzeug einsammeln") },
-    { id: "oberleitung",      title: "Oberleitungsstörung",             category: C, rarity: "medium", action: jump("sparks", "Funken ausweichen") },
+    { id: "oberleitung",      title: "Oberleitungs\u00ADstörung",             category: C, rarity: "medium", action: jump("sparks", "Funken ausweichen") },
     { id: "personal-fehlt",   title: "Personal fehlt",                  category: C, rarity: "medium", action: creative("Bewerbungsanschreiben in einem Satz.") },
     { id: "tiere",            title: "Tiere im Gleis",                  category: C, rarity: "rare",   action: creative("Beschreib das Tier, als würdest du es zeichnen.") },
     { id: "baum",             title: "Baum auf der Strecke",            category: C, rarity: "rare",   action: jump("branches", "Äste überspringen") },
-    { id: "tuerstoerung",     title: "Türstörung",                      category: Z, rarity: "common", action: jump("door", MVP_LEVELS.door) },
+    { id: "tuerstoerung",     title: "Tür\u00ADstörung",                      category: Z, rarity: "common", action: jump("door", MVP_LEVELS.door) },
     { id: "toilette",         title: "Toilette defekt",                 category: Z, rarity: "common", action: photo("Foto des Defekt-Schilds") },
-    { id: "bistro",           title: "Bordbistro geschlossen",          category: Z, rarity: "common", action: photo("Foto des Bistros") },
+    { id: "bistro",           title: "Bord\u00ADbistro geschlossen",          category: Z, rarity: "common", action: photo("Foto des Bistros") },
     { id: "steckdose",        title: "Steckdose ohne Strom",            category: Z, rarity: "common", action: photo("Foto der Steckdose") },
-    { id: "reservierung",     title: "Reservierungsanzeige aus",        category: Z, rarity: "common", action: photo("Foto der Anzeige") },
-    { id: "wagenreihung",     title: "Wagenreihung umgekehrt",          category: Z, rarity: "medium", action: jump("platform", MVP_LEVELS.platform) },
-    { id: "gleiswechsel",     title: "Kurzfristiger Gleiswechsel",      category: Z, rarity: "medium", action: jump("suitcase", MVP_LEVELS.suitcase) },
-    { id: "klima",            title: "Klimaanlage kaputt",              category: Z, rarity: "medium", action: creative("Schätz die Temperatur im Wagen.") },
+    { id: "reservierung",     title: "Reser\u00ADvierungs\u00ADanzeige aus",        category: Z, rarity: "common", action: photo("Foto der Anzeige") },
+    { id: "wagenreihung",     title: "Wagen\u00ADreihung umgekehrt",          category: Z, rarity: "medium", action: jump("platform", MVP_LEVELS.platform) },
+    { id: "gleiswechsel",     title: "Kurz\u00ADfristiger Gleis\u00ADwechsel",      category: Z, rarity: "medium", action: jump("suitcase", MVP_LEVELS.suitcase) },
+    { id: "klima",            title: "Klima\u00ADanlage kaputt",              category: Z, rarity: "medium", action: creative("Schätz die Temperatur im Wagen.") },
     { id: "wagen-fehlt",      title: "Wagen fehlt",                     category: Z, rarity: "medium", action: photo("Foto der Wagenstandsanzeige") },
-    { id: "durchsage-unklar", title: "Unverständliche Durchsage",       category: L, rarity: "medium", action: creative("Die Durchsage als Haiku (5-7-5).") },
+    { id: "durchsage-unklar", title: "Unverständ\u00ADliche Durch\u00ADsage",       category: L, rarity: "medium", action: creative("Die Durchsage als Haiku (5-7-5).") },
     { id: "anschluss-weg",    title: "Anschluss verpasst",              category: L, rarity: "medium", action: jump("connection", MVP_LEVELS.connection) },
     { id: "ohne-halt",        title: "Zug fährt ohne Halt durch",       category: L, rarity: "rare",   action: creative("Wo wolltest du eigentlich hin? (ohne echten Ort)") },
     { id: "endet-hier",       title: "Zug endet hier",                  category: L, rarity: "rare",   action: photo("Foto der Anzeigetafel") },
-    { id: "sev",              title: "Schienenersatzverkehr",           category: L, rarity: "rare",   action: photo("Foto vom Bus") },
-    { id: "durchsage-kreativ",title: "Kreative Durchsage vom Personal", category: L, rarity: "rare",   action: creative("Erzähl die Durchsage nach.") },
+    { id: "sev",              title: "Schienen\u00ADersatz\u00ADverkehr",           category: L, rarity: "rare",   action: photo("Foto vom Bus") },
+    { id: "durchsage-kreativ",title: "Kreative Durch\u00ADsage vom Personal", category: L, rarity: "rare",   action: creative("Erzähl die Durchsage nach.") },
     { id: "puenktlich",       title: "Zug pünktlich",                   category: L, rarity: "legendary", action: photo("Foto der Anzeigetafel") }
   ];
 
-  var FREE = { id: "zug-faehrt", title: "Zug fährt", category: "Gratis", rarity: null, free: true, action: null };
+  // Free field: no proof needed, but the player taps it actively ("Ich bin drin"),
+  // so colleagues see it and can react like on any other claim. Gives no points itself, counts for bingo.
+  var FREE = { id: "zug-faehrt", title: "Zug fährt", category: "Gratis", rarity: null, free: true,
+    action: { type: "free", prompt: "Der Zug fährt. Das allein ist schon ein Feld wert." } };
 
   // The action actually used in the MVP: unbuilt jump levels become a photo proof.
   function mvpAction(field) {
     var a = field.action;
-    if (!a) return null;
     if (a.type === "jump" && !MVP_LEVELS[a.level]) {
       return { type: "photo", prompt: "Foto-Beweis (Level „" + a.prompt + "“ kommt später)" };
     }
     return a;
   }
+
+  // Title without soft hyphens (\u00AD), e.g. for messages and posts
+  function plainTitle(field) { return field.title.replace(/\u00AD/g, ""); }
 
   function byId(id) {
     if (id === FREE.id) return FREE;
@@ -79,5 +85,5 @@
     return null;
   }
 
-  return { RARITY: RARITY, POOL: POOL, FREE: FREE, MVP_LEVELS: MVP_LEVELS, mvpAction: mvpAction, byId: byId };
+  return { RARITY: RARITY, POOL: POOL, FREE: FREE, MVP_LEVELS: MVP_LEVELS, mvpAction: mvpAction, byId: byId, plainTitle: plainTitle };
 });
