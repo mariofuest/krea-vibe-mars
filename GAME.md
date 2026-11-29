@@ -40,4 +40,4 @@ Shared notes for this team and its AI agents. Agents: read this at the start of 
 ## Open points
 - iOS home-screen icon needs a PNG (`apple-touch-icon`); currently SVG only (no image tool available yet).
 - Supabase account and Teams webhook permission unknown → build Teams posts so they can be switched on later.
-- `node` not installed on this machine → tests can't run here yet.
+- Node installed (v26) at `C:\Program Files\nodejs` (may not be on PATH in already-open terminals).
