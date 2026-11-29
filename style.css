@@ -252,7 +252,7 @@ main {
 
 .tile-top {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
   gap: 2px;
   min-height: 20px;
@@ -277,9 +277,6 @@ main {
 }
 .tile-bottom { font-size: 13px; line-height: 1; color: var(--c-text-muted); }
 
-.rarity-rare { color: var(--c-accent-2-dark); }
-.rarity-legendary { color: var(--c-accent); }
-.rarity-legendary::after { content: " ★"; }
 
 /* submitted: yellow highlighter over the title */
 .tile-submitted .tile-title {

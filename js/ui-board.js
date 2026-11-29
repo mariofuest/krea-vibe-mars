@@ -72,7 +72,6 @@
       tile.dataset.index = i;
 
       var top = el("span", "tile-top");
-      top.appendChild(el("span", "tile-rarity rarity-" + (f.rarity || "free"), f.free ? "" : BB.fields.RARITY[f.rarity].label));
       top.appendChild(el("span", "tile-points", BB.fields.pointsOf(f)));
       tile.appendChild(top);
       tile.appendChild(el("span", "tile-title", f.title));
@@ -244,7 +243,7 @@
 
     body.appendChild(el("p", "sheet-kicker", f.free
       ? BB.fields.FREE_POINTS + " Punkte · zählt fürs Bingo"
-      : f.category + " · " + BB.fields.RARITY[f.rarity].label + " · " + BB.fields.RARITY[f.rarity].points + " Punkte"));
+      : f.category + " · " + BB.fields.pointsOf(f) + " Punkte"));
     body.appendChild(el("h2", "sheet-title", f.title));
 
     var claim = claimsByCell[i];

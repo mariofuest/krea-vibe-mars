@@ -23,7 +23,8 @@
     suitcase:   "Rollkoffer-Slalom",
     platform:   "Bahnsteig-Sprint",
     connection: "Anschlusszug-Sprint",
-    clean:      "Toilette putzen"
+    clean:      "Toilette putzen",
+    switch:     "Weichen stellen"
   };
 
   function photo(prompt) { return { type: "photo", prompt: prompt }; }
@@ -40,9 +41,10 @@
     { id: "anschlussreisende",title: "Warten auf Anschluss\u00ADreisende",    category: C, rarity: "common", action: creative("Wer kommt da wohl?") },
     { id: "bauarbeiten",      title: "Bau\u00ADarbeiten",                     category: C, rarity: "common", action: photo("Foto der Baustelle") },
     { id: "signalstoerung",   title: "Signal\u00ADstörung",                   category: C, rarity: "medium", action: jump("signal", "Ampel-Timing") },
-    { id: "stellwerk",        title: "Stellwerks\u00ADstörung",               category: C, rarity: "medium", action: creative("Erklär ein Stellwerk in einem Satz.") },
+    { id: "stellwerk",        title: "Stellwerks\u00ADstörung",               category: C, rarity: "medium", action: jump("switch", "Weichen stellen") },
     { id: "reparatur",        title: "Reparatur am Zug",                category: C, rarity: "medium", action: jump("tools", "Werkzeug einsammeln") },
     { id: "oberleitung",      title: "Oberleitungs\u00ADstörung",             category: C, rarity: "medium", action: jump("sparks", "Funken ausweichen") },
+    { id: "neuer-grund",      title: "Ganz neuer Grund",                category: C, rarity: "medium", action: creative("Erfinde einen neuen Verspätungsgrund, den es so noch nie gab. Je kreativer, desto besser!") },
     { id: "personal-fehlt",   title: "Personal fehlt",                  category: C, rarity: "medium", action: creative("Bewerbungsanschreiben in einem Satz.") },
     { id: "tiere",            title: "Tiere im Gleis",                  category: C, rarity: "rare",   action: creative("Beschreib das Tier, als würdest du es zeichnen.") },
     { id: "baum",             title: "Baum auf der Strecke",            category: C, rarity: "rare",   action: jump("branches", "Äste überspringen") },

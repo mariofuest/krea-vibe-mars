@@ -119,13 +119,14 @@ test("points per rarity", function () {
   assert.strictEqual(fields.pointsOf(fields.FREE), 5);
 });
 
-test("pool has 30 unique fields; unbuilt jump levels fall back to photo", function () {
-  assert.strictEqual(fields.POOL.length, 30);
-  assert.strictEqual(new Set(fields.POOL.map(function (f) { return f.id; })).size, 30);
+test("pool has 31 unique fields; unbuilt jump levels fall back to photo", function () {
+  assert.strictEqual(fields.POOL.length, 31);
+  assert.strictEqual(new Set(fields.POOL.map(function (f) { return f.id; })).size, 31);
   assert.strictEqual(fields.mvpAction(fields.byId("baum")).type, "photo");
   assert.strictEqual(fields.mvpAction(fields.byId("tuerstoerung")).type, "jump");
   assert.strictEqual(fields.mvpAction(fields.FREE).type, "free");
   assert.strictEqual(fields.mvpAction(fields.byId("toilette")).level, "clean");
+  assert.strictEqual(fields.mvpAction(fields.byId("stellwerk")).level, "switch");
 });
 
 test("month and season keys", function () {
