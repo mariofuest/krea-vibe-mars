@@ -127,10 +127,18 @@ test("pool has 31 unique fields; unbuilt jump levels fall back to photo", functi
   assert.strictEqual(fields.mvpAction(fields.FREE).type, "free");
   assert.strictEqual(fields.mvpAction(fields.byId("toilette")).level, "clean");
   assert.strictEqual(fields.mvpAction(fields.byId("stellwerk")).level, "switch");
+  assert.strictEqual(fields.mvpAction(fields.byId("personal-fehlt")).level, "staff");
 });
 
 test("month and season keys", function () {
   assert.strictEqual(board.monthKey(new Date(2026, 10, 29)), "2026-11");
   assert.strictEqual(board.seasonKey(new Date(2026, 10, 29)), "2026-Q4");
   assert.strictEqual(board.seasonKey(new Date(2027, 0, 1)), "2027-Q1");
+});
+
+test("every mini-game can be reached through at least one field", function () {
+  Object.keys(fields.MVP_LEVELS).forEach(function (level) {
+    var hits = fields.POOL.filter(function (f) { var a = fields.mvpAction(f); return a.type === "jump" && a.level === level; });
+    assert.ok(hits.length > 0, "no field opens the mini-game " + level);
+  });
 });

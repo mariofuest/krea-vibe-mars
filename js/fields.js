@@ -24,7 +24,8 @@
     platform:   "Bahnsteig-Sprint",
     connection: "Anschlusszug-Sprint",
     clean:      "Toilette putzen",
-    switch:     "Weichen stellen"
+    switch:     "Weichen stellen",
+    staff:      "Personal verteilen"
   };
 
   function photo(prompt) { return { type: "photo", prompt: prompt }; }
@@ -45,7 +46,7 @@
     { id: "reparatur",        title: "Reparatur am Zug",                category: C, rarity: "medium", action: jump("tools", "Werkzeug einsammeln") },
     { id: "oberleitung",      title: "Oberleitungs\u00ADstörung",             category: C, rarity: "medium", action: jump("sparks", "Funken ausweichen") },
     { id: "neuer-grund",      title: "Ganz neuer Grund",                category: C, rarity: "medium", action: creative("Erfinde einen neuen Verspätungsgrund, den es so noch nie gab. Je kreativer, desto besser!") },
-    { id: "personal-fehlt",   title: "Personal fehlt",                  category: C, rarity: "medium", action: creative("Bewerbungsanschreiben in einem Satz.") },
+    { id: "personal-fehlt",   title: "Personal fehlt",                  category: C, rarity: "medium", action: jump("staff", "Personal verteilen") },
     { id: "tiere",            title: "Tiere im Gleis",                  category: C, rarity: "rare",   action: creative("Beschreib das Tier, als würdest du es zeichnen.") },
     { id: "baum",             title: "Baum auf der Strecke",            category: C, rarity: "rare",   action: jump("branches", "Äste überspringen") },
     { id: "tuerstoerung",     title: "Tür\u00ADstörung",                      category: Z, rarity: "common", action: jump("door", MVP_LEVELS.door) },

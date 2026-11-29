@@ -159,13 +159,16 @@
       function showWin() {
         var ms = Math.round(t * 1000);
         mode = "win";
-        status.textContent = "Geschafft in " + (ms / 1000).toFixed(1) + " s" + (attempts > 1 ? " (Versuch " + attempts + ")" : "") + "!";
+        status.textContent = def.winText ? def.winText(state, ms, attempts)
+          : "Geschafft in " + (ms / 1000).toFixed(1) + " s" + (attempts > 1 ? " (Versuch " + attempts + ")" : "") + "!";
         tapHint.textContent = "";
         actions.textContent = "";
         var ok = el("button", "btn btn-primary", opts.practice ? "Fertig" : "Feld einreichen");
         ok.type = "button";
         ok.addEventListener("click", function () {
-          finish({ level: levelId, ms: ms, attempts: attempts, seed: seed });
+          var result = { level: levelId, ms: ms, attempts: attempts, seed: seed };
+          if (def.score) result.score = def.score(state);   // e.g. { taps: 7 }
+          finish(result);
         });
         var again = el("button", "btn btn-ghost", "Nochmal für eine bessere Zeit");
         again.type = "button";

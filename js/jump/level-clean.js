@@ -12,7 +12,7 @@
   function between(r, a, b) { return a + r() * (b - a); }
 
   function addBlob(s, x, y) {
-    s.blobs.push({ x: x, y: y, r: 8, grow: between(s.rand, 10, 15), seed: Math.floor(s.rand() * 1000) });
+    s.blobs.push({ x: x, y: y, r: 8, grow: between(s.rand, 6, 9), seed: Math.floor(s.rand() * 1000) });
   }
 
   J.register("clean", {
@@ -28,7 +28,7 @@
       s.next -= dt;
       if (s.next <= 0) {
         addBlob(s, between(s.rand, AREA.x + 20, AREA.x + AREA.w - 20), between(s.rand, AREA.y + 20, AREA.y + AREA.h - 20));
-        s.next = between(s.rand, 0.5, 0.7) - ramp * 0.2;
+        s.next = between(s.rand, 0.75, 1.0) - ramp * 0.25;
       }
       // flies: fly a wobbly path, then land and drop dirt
       s.nextFly -= dt;
@@ -38,7 +38,7 @@
           x: fromLeft ? -10 : S + 10, y: between(s.rand, 90, 260), vx: (fromLeft ? 1 : -1) * between(s.rand, 70, 100),
           land: between(s.rand, 1.2, 1.8), age: 0, ph: s.rand() * 6
         });
-        s.nextFly = between(s.rand, 1.2, 1.9);
+        s.nextFly = between(s.rand, 1.8, 2.6);
       }
       for (var f = s.flies.length - 1; f >= 0; f--) {
         var fl = s.flies[f];
@@ -47,7 +47,7 @@
         fl.y += Math.sin(fl.age * 9 + fl.ph) * 80 * dt;
         if (fl.age >= fl.land) {
           addBlob(s, Math.max(AREA.x + 20, Math.min(AREA.x + AREA.w - 20, fl.x)), Math.max(AREA.y + 20, Math.min(AREA.y + AREA.h - 20, fl.y)));
-          s.blobs[s.blobs.length - 1].r = 18;
+          s.blobs[s.blobs.length - 1].r = 14;
           s.flies.splice(f, 1);
         }
       }
@@ -57,7 +57,7 @@
         b.r = Math.min(MAX_R, b.r + b.grow * dt);
         dirt += (b.r * b.r) / (MAX_R * MAX_R);
       });
-      s.stink = Math.max(0, s.stink + (dirt * 0.16 - 0.08) * dt);
+      s.stink = Math.max(0, s.stink + (dirt * 0.12 - 0.1) * dt);
       // tap: shoo a fly or wipe the nearest blob
       if (tap && tap.x != null) {
         s.sponge = { x: tap.x, y: tap.y, life: 0.25 };
@@ -69,7 +69,7 @@
           var best = -1, bestD = 1e9;
           s.blobs.forEach(function (b, i) {
             var d = Math.hypot(b.x - tap.x, b.y - tap.y);
-            if (d < b.r + 18 && d < bestD) { best = i; bestD = d; }
+            if (d < b.r + 24 && d < bestD) { best = i; bestD = d; }
           });
           if (best >= 0) {
             var b = s.blobs[best];

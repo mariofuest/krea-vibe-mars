@@ -116,6 +116,7 @@ a { color: var(--c-accent-2-dark); }
   rotate: 1.5deg;
 }
 .net::before {
+  flex: none;
   content: "";
   width: 10px; height: 10px; border-radius: 50%;
   background: var(--c-accent-2);
@@ -590,3 +591,15 @@ body.no-scroll { overflow: hidden; }
 @keyframes bingo-pop { from { transform: scale(0.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @keyframes bingo-fade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .bingo-word, .bingo-star, .bingo-burst { animation: none; } }
+
+/* Narrow phones: logo, online tag and character must fit in one row */
+.logo { min-width: 0; }
+@media (max-width: 419px) {
+  .topbar { padding-left: 12px; padding-right: 12px; gap: 8px; }
+  .logo { gap: 5px; }
+  .logo-doodle { width: 36px; height: 23px; }
+  .logo-text { font-size: 25px; }
+  .topbar-right { gap: 6px; }
+  .net { font-size: 13px; padding: 2px 8px; min-height: 30px; max-width: 42vw; overflow: hidden; }
+  .me, .me img { width: 38px; height: 38px; }
+}

@@ -31,13 +31,15 @@ Shared notes for this team and its AI agents. Agents: read this at the start of 
 - [x] 0 Skeleton: design tokens, self-hosted Inter, manifest, service worker
 - [x] 1 Board offline (pool, weighted draw, bingo, points, tests). Field states are a local demo toggle until Phase 2.
 - [x] 2 Claims offline (photo, creative text, free-field tap, IndexedDB queue). Button "Test: Bestätigung simulieren" is TEST ONLY until Phase 5.
-- [x] 3 Mini-games (5 levels, canvas, sketch style), bot-checked (skilled bot wins 40/40, sloppy bot loses):
-  - door: 4 doors, normal/fake/stutter/double, timing bar
-  - suitcase: cases (jump), towers (double jump), hanging signs (don't jump); obstacles planned by arrival time
-  - platform: find your car (reversed order), tap in front of its door to board; overshoot = turn around
-  - connection: platformer with stairs/gaps/people, train departs on a timer
-  - clean ("Toilette defekt"): tap dirt to wipe, tap flies, stink meter
-  - switch ("Stellwerksstörung"): route 8 trains by colour + symbol, tracks get re-assigned twice; needs reaction < ~0.6 s
+- [x] 3 Mini-games (7 levels, canvas, sketch style). Difficulty tuned with "human" bots (reaction delay, aim noise, mistakes):
+  - door ("Türstörung"): 4 doors normal/fake/stutter/double; only real doors beep+flash (tell); avg human ~87 %
+  - suitcase ("Kurzfristiger Gleiswechsel"): cases (jump), towers (double jump), signs (stay down)
+  - platform ("Wagenreihung umgekehrt"): find your car, tap at its door; overshoot = turn around
+  - connection ("Anschluss verpasst"): platformer with stairs/gaps/people, train departs on a timer
+  - clean ("Toilette defekt"): wipe dirt, shoo flies, stink meter; avg human ~100 %, lazy ~3 %
+  - switch ("Stellwerksstörung"): coloured train + black symbol -> matching track; 7 trains, 3 mistakes allowed, one re-assignment
+  - staff ("Personal fehlt"): 3 trains need Lok+Zub; 8 staff with punctuality 90/70/50/30 %, dice decides on dispatch (3 s late); crossing paths bump; score = fewest taps (6 perfect). Smart ~88 %, random ~28 %
+  - Test "every mini-game can be reached through at least one field" guards the field mapping. ~3 games per monthly board on average.
 - [ ] 4 Supabase: schema + RLS, magic link, "Ich steige ein", sync, Funkloch-Bonus
 - [ ] 5 Stellwerk: confirm/fake, comfort reactions, tips
 - [ ] 6 Leaderboard, Teams posts (edge functions), delete-my-data page

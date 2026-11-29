@@ -1,11 +1,13 @@
 // Level "Tür aufhalten": block the closing door at the right moment.
 // Door types per round: normal, fake (twitches and reopens: don't tap!), stutter (pauses, then fast),
 // double (tries again right after you blocked it). A fellow traveller has to make it through.
+// Tell for attentive players: only REAL closing doors beep and flash. Fake doors close silently.
 
 (function () {
   var J = BB.jump, K = BB.sketch, C = K.C, U = J.util;
   var S = U.S, G = U.GROUND;
-  var ZONE_HI = 0.3, ZONE_LO = 0.07, TOO_EARLY = 0.8;
+  // difficulty: the green zone is the gap range where a tap blocks the door
+  var ZONE_HI = 0.45, ZONE_LO = 0.03, TOO_EARLY = 0.8;
   var CX = 230, HALF = 46, TOP = 112;
 
   function between(r, a, b) { return a + r() * (b - a); }
@@ -24,8 +26,8 @@
     s.kind = kind;
     s.phase = "wait";
     s.wait = between(s.rand, 0.25, 0.6);
-    s.dur = Math.max(0.8, between(s.rand, 1.25, 1.5) - s.round * 0.12);
-    s.fakeTo = between(s.rand, 0.4, 0.5);
+    s.dur = Math.max(1.4, between(s.rand, 1.9, 2.2) - s.round * 0.1);
+    s.fakeTo = between(s.rand, 0.5, 0.6);
     s.stutterAt = between(s.rand, 0.5, 0.6);
     s.pause = 0;
     s.secondTry = false;
@@ -33,7 +35,7 @@
 
   J.register("door", {
     name: "Tür aufhalten",
-    hint: "Tippe, kurz bevor die Tür zu ist. Achtung: Manche Türen tun nur so!",
+    hint: "Tippe, wenn der Strich im grünen Feld ist. Nur echte Türen piepen. Stille Türen tun nur so!",
     create: function (rand) {
       var s = { rand: rand, plan: planRounds(rand), round: 0, gap: 1, push: 0, traveller: -60, fakeShown: 0 };
       newRound(s);
@@ -57,7 +59,7 @@
           if (s.secondTry) {                 // "double" door: closes again at once, faster
             s.secondTry = false;
             s.kind = "normal";
-            s.dur *= 0.6;
+            s.dur *= 0.85;
             s.phase = "closing";
             return;
           }
@@ -79,7 +81,7 @@
       if (s.pause > 0) { s.pause -= dt; }
       else {
         var speed = 1 / s.dur;
-        if (s.kind === "stutter" && s.gap <= s.stutterAt) { speed *= 2.4; }
+        if (s.kind === "stutter" && s.gap <= s.stutterAt) { speed *= 1.7; }
         s.gap -= speed * dt;
         if (s.kind === "stutter" && !s.stuttered && s.gap <= s.stutterAt) { s.stuttered = true; s.pause = 0.45; }
         if (s.kind === "fake" && s.gap <= s.fakeTo) { s.phase = "fakeback"; s.fakeShown = 0.6; return; }
@@ -110,7 +112,7 @@
       K.rect(ctx, CX - HALF, TOP, HALF - open, G - TOP, { fill: C.red, hatch: "rgba(184,28,19,0.55)", seed: 8 + boil, width: 2.6 });
       K.rect(ctx, CX + open, TOP, HALF - open, G - TOP, { fill: C.red, hatch: "rgba(184,28,19,0.55)", seed: 9 + boil, width: 2.6 });
       // warning light + "piep"
-      var closing = s.phase === "closing" && s.pause <= 0;
+      var closing = s.phase === "closing" && s.pause <= 0 && s.kind !== "fake";
       K.circle(ctx, CX, TOP - 22, 9, 9, { fill: closing && Math.floor(t * 8) % 2 ? C.yellow : C.white, seed: 10 + boil });
       if (closing) K.text(ctx, "piep piep", CX + 62, TOP - 24, { size: 20, color: C.red, rotate: 0.1 });
       if (s.fakeShown > 0) K.text(ctx, "…doch nicht", CX + 70, TOP + 10, { size: 22, color: C.tealDark, rotate: -0.1 });
