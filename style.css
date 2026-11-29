@@ -462,8 +462,6 @@ body.no-scroll { overflow: hidden; }
   width: 100%;
   max-width: 480px;
   aspect-ratio: 144 / 144;
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
   border: 3px solid var(--c-ink);
   border-radius: var(--sketch-3);
   background: var(--c-display-bg);

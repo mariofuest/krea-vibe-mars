@@ -72,10 +72,8 @@
       tile.dataset.index = i;
 
       var top = el("span", "tile-top");
-      if (!f.free) {
-        top.appendChild(el("span", "tile-rarity rarity-" + f.rarity, BB.fields.RARITY[f.rarity].label));
-        top.appendChild(el("span", "tile-points", BB.fields.RARITY[f.rarity].points));
-      }
+      top.appendChild(el("span", "tile-rarity rarity-" + (f.rarity || "free"), f.free ? "" : BB.fields.RARITY[f.rarity].label));
+      top.appendChild(el("span", "tile-points", BB.fields.pointsOf(f)));
       tile.appendChild(top);
       tile.appendChild(el("span", "tile-title", f.title));
       var a = BB.fields.mvpAction(f);
@@ -245,7 +243,7 @@
     body.textContent = "";
 
     body.appendChild(el("p", "sheet-kicker", f.free
-      ? "Zählt fürs Bingo"
+      ? BB.fields.FREE_POINTS + " Punkte · zählt fürs Bingo"
       : f.category + " · " + BB.fields.RARITY[f.rarity].label + " · " + BB.fields.RARITY[f.rarity].points + " Punkte"));
     body.appendChild(el("h2", "sheet-title", f.title));
 

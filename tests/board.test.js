@@ -94,13 +94,13 @@ test("score: only confirmed fields count, submitted are pending, free field must
   assert.strictEqual(board.score(ids, states).pendingBingos, 0);
 
   states[freeAt] = "submitted";
-  assert.strictEqual(board.score(ids, states).pending, board.BINGO_BONUS, "tapped but unconfirmed: bingo is pending");
+  assert.strictEqual(board.score(ids, states).pending, fields.FREE_POINTS + board.BINGO_BONUS, "tapped but unconfirmed: free points and bingo are pending");
 
   states[freeAt] = "confirmed";
   var s1 = board.score(ids, states);
   assert.strictEqual(s1.bingos, 1);
-  assert.strictEqual(s1.fieldPoints, expected);
-  assert.strictEqual(s1.total, expected + board.BINGO_BONUS);
+  assert.strictEqual(s1.fieldPoints, expected + fields.FREE_POINTS);
+  assert.strictEqual(s1.total, expected + fields.FREE_POINTS + board.BINGO_BONUS);
 
   // a submitted field adds to pending, not to total
   var other = (row === 0 ? 3 : 0) * 4;
@@ -114,15 +114,18 @@ test("points per rarity", function () {
   assert.strictEqual(fields.RARITY.common.points, 10);
   assert.strictEqual(fields.RARITY.medium.points, 20);
   assert.strictEqual(fields.RARITY.rare.points, 50);
-  assert.strictEqual(fields.RARITY.legendary.points, 100);
+  assert.strictEqual(fields.RARITY.legendary.points, 75);
+  assert.strictEqual(fields.FREE_POINTS, 5);
+  assert.strictEqual(fields.pointsOf(fields.FREE), 5);
 });
 
-test("pool has 29 unique fields; unbuilt jump levels fall back to photo", function () {
-  assert.strictEqual(fields.POOL.length, 29);
-  assert.strictEqual(new Set(fields.POOL.map(function (f) { return f.id; })).size, 29);
+test("pool has 30 unique fields; unbuilt jump levels fall back to photo", function () {
+  assert.strictEqual(fields.POOL.length, 30);
+  assert.strictEqual(new Set(fields.POOL.map(function (f) { return f.id; })).size, 30);
   assert.strictEqual(fields.mvpAction(fields.byId("baum")).type, "photo");
   assert.strictEqual(fields.mvpAction(fields.byId("tuerstoerung")).type, "jump");
   assert.strictEqual(fields.mvpAction(fields.FREE).type, "free");
+  assert.strictEqual(fields.mvpAction(fields.byId("toilette")).level, "clean");
 });
 
 test("month and season keys", function () {

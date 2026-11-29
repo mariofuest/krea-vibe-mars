@@ -18,7 +18,9 @@ Shared notes for this team and its AI agents. Agents: read this at the start of 
 - Public repo: no real colleague names, no secrets (Teams webhook only as Supabase secret).
 - Design: "graphic recording" look (user wish): paper with dot grid, black marker sketch borders, handwriting fonts (Patrick Hand body, Caveat titles, SIL OFL), yellow highlighter = submitted, turquoise wash + check = confirmed, red marker circle = bingo. Own doodle logo, no DB/E.ON marks. Colours as CSS variables at top of `style.css`. Light mode only for now.
 - Free field has no "gratis" label and no special border (user wish).
-- "Zug fährt" must be tapped actively (claim type "free", 0 points, counts for bingo, colleagues can react/confirm).
+- "Zug fährt" must be tapped actively (claim type "free", 5 points, counts for bingo, colleagues can react/confirm).
+- Points: common 10, medium 20, rare 50, legendary 75 (lowered from 100, user wish). New legendary field "Zug zu früh".
+- Mini-games are drawn in the same sketch style (stick figures, marker lines on paper), each with its own mechanic (user wish: more complex, more varied).
 - No in-app warning about photographing strangers: that note goes into README (user wish).
 - Field titles carry soft hyphens; use `fields.plainTitle()` for messages/posts.
 
@@ -26,7 +28,12 @@ Shared notes for this team and its AI agents. Agents: read this at the start of 
 - [x] 0 Skeleton: design tokens, self-hosted Inter, manifest, service worker
 - [x] 1 Board offline (pool, weighted draw, bingo, points, tests). Field states are a local demo toggle until Phase 2.
 - [x] 2 Claims offline (photo, creative text, free-field tap, IndexedDB queue). Button "Test: Bestätigung simulieren" is TEST ONLY until Phase 5.
-- [x] 3 Jump-and-run (4 levels, canvas): door, suitcase, platform, connection. Bot-checked: all winnable, not-jumping loses.
+- [x] 3 Mini-games (5 levels, canvas, sketch style), bot-checked (skilled bot wins 40/40, sloppy bot loses):
+  - door: 4 doors, normal/fake/stutter/double, timing bar
+  - suitcase: cases (jump), towers (double jump), hanging signs (don't jump); obstacles planned by arrival time
+  - platform: find your car (reversed order), tap in front of its door to board; overshoot = turn around
+  - connection: platformer with stairs/gaps/people, train departs on a timer
+  - clean ("Toilette defekt"): tap dirt to wipe, tap flies, stink meter
 - [ ] 4 Supabase: schema + RLS, magic link, "Ich steige ein", sync, Funkloch-Bonus
 - [ ] 5 Stellwerk: confirm/fake, comfort reactions, tips
 - [ ] 6 Leaderboard, Teams posts (edge functions), delete-my-data page
@@ -40,8 +47,9 @@ Shared notes for this team and its AI agents. Agents: read this at the start of 
 - `js/profile.js`: local board seed; `js/ui-board.js`: board screen + field sheet
 - `js/queue.js` (sync queue, pure), `js/db.js` (Dexie tables), `js/photo.js` (compress, strips EXIF), `js/claims.js` (own claims), `js/sync.js` (sends queue when online; sender is plugged in in Phase 4)
 - `lib/dexie.min.js`: Dexie 4.0.8
-- `js/jump/engine.js`: mini-game overlay, loop, pixel sprites, shared physics/scenery (scene 144x108 + 36 px ceiling band)
-- `js/jump/levels.js`: the 4 levels; new levels: `BB.jump.register(id, def)` + add id to `MVP_LEVELS` in fields.js
+- `js/jump/sketch.js`: hand-drawn drawing helpers (wobbly lines, rects, circles, hatching, stick figure, suitcase, train car)
+- `js/jump/engine.js`: mini-game overlay, loop, input (tap with position), runner physics incl. double jump; scene 360x360
+- `js/jump/level-*.js`: one file per level; new level: `BB.jump.register(id, def)` + add id to `MVP_LEVELS` in fields.js + script tag + sw.js
 - `tools/make-icons.js`: regenerates PNG icons (`node tools/make-icons.js`)
 - `tests/`: run `node --test tests/`
 - `sw.js`: offline cache. **Add every new file to `FILES` and bump `VERSION`.**

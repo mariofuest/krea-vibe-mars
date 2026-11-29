@@ -13,15 +13,17 @@
     common:    { label: "häufig",   points: 10,  weight: 8 },
     medium:    { label: "mittel",   points: 20,  weight: 4 },
     rare:      { label: "selten",   points: 50,  weight: 2 },
-    legendary: { label: "legendär", points: 100, weight: 1 }
+    legendary: { label: "legendär", points: 75,  weight: 1 }
   };
+  var FREE_POINTS = 5;
 
-  // Levels that exist in the MVP (see js/jump/ later)
+  // Mini-game levels that exist (js/jump/level-*.js)
   var MVP_LEVELS = {
     door:       "Tür aufhalten",
     suitcase:   "Rollkoffer-Slalom",
     platform:   "Bahnsteig-Sprint",
-    connection: "Anschlusszug-Sprint"
+    connection: "Anschlusszug-Sprint",
+    clean:      "Toilette putzen"
   };
 
   function photo(prompt) { return { type: "photo", prompt: prompt }; }
@@ -45,7 +47,7 @@
     { id: "tiere",            title: "Tiere im Gleis",                  category: C, rarity: "rare",   action: creative("Beschreib das Tier, als würdest du es zeichnen.") },
     { id: "baum",             title: "Baum auf der Strecke",            category: C, rarity: "rare",   action: jump("branches", "Äste überspringen") },
     { id: "tuerstoerung",     title: "Tür\u00ADstörung",                      category: Z, rarity: "common", action: jump("door", MVP_LEVELS.door) },
-    { id: "toilette",         title: "Toilette defekt",                 category: Z, rarity: "common", action: photo("Foto des Defekt-Schilds") },
+    { id: "toilette",         title: "Toilette defekt",                 category: Z, rarity: "common", action: jump("clean", MVP_LEVELS.clean) },
     { id: "bistro",           title: "Bord\u00ADbistro geschlossen",          category: Z, rarity: "common", action: photo("Foto des Bistros") },
     { id: "steckdose",        title: "Steckdose ohne Strom",            category: Z, rarity: "common", action: photo("Foto der Steckdose") },
     { id: "reservierung",     title: "Reser\u00ADvierungs\u00ADanzeige aus",        category: Z, rarity: "common", action: photo("Foto der Anzeige") },
@@ -59,13 +61,19 @@
     { id: "endet-hier",       title: "Zug endet hier",                  category: L, rarity: "rare",   action: photo("Foto der Anzeigetafel") },
     { id: "sev",              title: "Schienen\u00ADersatz\u00ADverkehr",           category: L, rarity: "rare",   action: photo("Foto vom Bus") },
     { id: "durchsage-kreativ",title: "Kreative Durch\u00ADsage vom Personal", category: L, rarity: "rare",   action: creative("Erzähl die Durchsage nach.") },
-    { id: "puenktlich",       title: "Zug pünktlich",                   category: L, rarity: "legendary", action: photo("Foto der Anzeigetafel") }
+    { id: "puenktlich",       title: "Zug pünktlich",                   category: L, rarity: "legendary", action: photo("Foto der Anzeigetafel") },
+    { id: "zu-frueh",         title: "Zug zu früh",                     category: L, rarity: "legendary", action: photo("Foto der Anzeigetafel, am besten mit Uhr") }
   ];
 
   // Free field: no proof needed, but the player taps it actively ("Ich bin drin"),
-  // so colleagues see it and can react like on any other claim. Gives no points itself, counts for bingo.
-  var FREE = { id: "zug-faehrt", title: "Zug fährt", category: "Gratis", rarity: null, free: true,
+  // so colleagues see it and can react like on any other claim. Small points, counts for bingo.
+  var FREE = { id: "zug-faehrt", title: "Zug fährt", category: "Zug fährt", rarity: null, free: true,
     action: { type: "free", prompt: "Der Zug fährt. Das allein ist schon ein Feld wert." } };
+
+  function pointsOf(field) {
+    if (!field) return 0;
+    return field.free ? FREE_POINTS : RARITY[field.rarity].points;
+  }
 
   // The action actually used in the MVP: unbuilt jump levels become a photo proof.
   function mvpAction(field) {
@@ -85,5 +93,6 @@
     return null;
   }
 
-  return { RARITY: RARITY, POOL: POOL, FREE: FREE, MVP_LEVELS: MVP_LEVELS, mvpAction: mvpAction, byId: byId, plainTitle: plainTitle };
+  return { RARITY: RARITY, POOL: POOL, FREE: FREE, FREE_POINTS: FREE_POINTS, MVP_LEVELS: MVP_LEVELS,
+    mvpAction: mvpAction, byId: byId, plainTitle: plainTitle, pointsOf: pointsOf };
 });
