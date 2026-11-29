@@ -46,7 +46,7 @@
   function renderHeader(score, st) {
     var d = new Date();
     document.getElementById("disp-month").textContent = MONTHS[d.getMonth()].slice(0, 3);
-    document.getElementById("disp-title").textContent = "Dein Board · " + MONTHS[d.getMonth()] + " " + d.getFullYear();
+    document.getElementById("disp-title").textContent = "Dein " + MONTHS[d.getMonth()];
     var done = st.filter(function (s) { return s === "confirmed"; }).length;
     document.getElementById("disp-sub").textContent =
       done + (done === 1 ? " Feld" : " Felder") + " · " + score.bingos + (score.bingos === 1 ? " Bingo" : " Bingos");
@@ -72,9 +72,10 @@
       tile.dataset.index = i;
 
       var top = el("span", "tile-top");
-      top.appendChild(el("span", "tile-rarity rarity-" + (f.rarity || "free"),
-        f.free ? "gratis" : BB.fields.RARITY[f.rarity].label));
-      if (!f.free) top.appendChild(el("span", "tile-points", BB.fields.RARITY[f.rarity].points));
+      if (!f.free) {
+        top.appendChild(el("span", "tile-rarity rarity-" + f.rarity, BB.fields.RARITY[f.rarity].label));
+        top.appendChild(el("span", "tile-points", BB.fields.RARITY[f.rarity].points));
+      }
       tile.appendChild(top);
       tile.appendChild(el("span", "tile-title", f.title));
       var a = BB.fields.mvpAction(f);
@@ -244,7 +245,7 @@
     body.textContent = "";
 
     body.appendChild(el("p", "sheet-kicker", f.free
-      ? "Gratis-Feld · zählt fürs Bingo"
+      ? "Zählt fürs Bingo"
       : f.category + " · " + BB.fields.RARITY[f.rarity].label + " · " + BB.fields.RARITY[f.rarity].points + " Punkte"));
     body.appendChild(el("h2", "sheet-title", f.title));
 

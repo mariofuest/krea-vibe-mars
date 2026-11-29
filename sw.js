@@ -2,7 +2,7 @@
 // Strategy: try the network briefly (so updates arrive), fall back to the cached copy.
 // When you add a new file to the app, add it to FILES and bump VERSION.
 
-var VERSION = "bb-v4";
+var VERSION = "bb-v5";
 var FILES = [
   "./",
   "index.html",
@@ -13,7 +13,8 @@ var FILES = [
   "assets/icon-192.png",
   "assets/icon-512.png",
   "assets/icon-maskable-512.png",
-  "assets/fonts/inter-latin-wght.woff2",
+  "assets/fonts/patrick-hand-latin-400.woff2",
+  "assets/fonts/caveat-latin-wght.woff2",
   "lib/dexie.min.js",
   "js/rng.js",
   "js/fields.js",

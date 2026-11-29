@@ -16,7 +16,8 @@ Shared notes for this team and its AI agents. Agents: read this at the start of 
 - Season = calendar quarter.
 - EXIF is removed by re-drawing the photo on a canvas when compressing.
 - Public repo: no real colleague names, no secrets (Teams webhook only as Supabase secret).
-- Design: own logo, no DB/E.ON marks. Colours as CSS variables at top of `style.css`.
+- Design: "graphic recording" look (user wish): paper with dot grid, black marker sketch borders, handwriting fonts (Patrick Hand body, Caveat titles, SIL OFL), yellow highlighter = submitted, turquoise wash + check = confirmed, red marker circle = bingo. Own doodle logo, no DB/E.ON marks. Colours as CSS variables at top of `style.css`. Light mode only for now.
+- Free field has no "gratis" label and no special border (user wish).
 - "Zug fährt" must be tapped actively (claim type "free", 0 points, counts for bingo, colleagues can react/confirm).
 - No in-app warning about photographing strangers: that note goes into README (user wish).
 - Field titles carry soft hyphens; use `fields.plainTitle()` for messages/posts.
@@ -45,7 +46,7 @@ Shared notes for this team and its AI agents. Agents: read this at the start of 
 - `tests/`: run `node --test tests/`
 - `sw.js`: offline cache. **Add every new file to `FILES` and bump `VERSION`.**
 - `manifest.webmanifest`, `assets/icon.svg`: install as app
-- `assets/fonts/`: Inter (SIL OFL, license in `OFL.txt`)
+- `assets/fonts/`: Patrick Hand + Caveat (SIL OFL, licenses next to the files)
 - `game.json`: title and description for the workshop gallery
 
 ## Open points

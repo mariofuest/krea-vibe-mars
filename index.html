@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Bahn-Bingo</title>
   <meta name="description" content="Internes Fan-Spiel: Aus Bahn-Pannen wird ein Team-Bingo.">
-  <meta name="theme-color" content="#E4261B">
+  <meta name="theme-color" content="#FBF8F1">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/icon-180.png">
@@ -18,32 +18,45 @@
 <body>
   <header class="topbar">
     <div class="logo" aria-label="Bahn-Bingo">
-      <img src="assets/icon.svg" alt="" width="36" height="36">
+      <!-- hand-drawn doodle train, own design -->
+      <svg class="logo-doodle" viewBox="0 0 64 40" width="52" height="33" aria-hidden="true">
+        <path d="M6 30 C5 20 6 12 9 9 C20 7 40 7 52 9 C58 12 60 20 59 30 Z" fill="#FFFFFF" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M7 22 C22 23 42 21 58 23" fill="none" stroke="var(--c-accent-2)" stroke-width="3" stroke-linecap="round"/>
+        <path d="M13 13 h9 v6 h-9 z M27 13 h9 v6 h-9 z M41 13 h9 v6 h-9 z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="16" cy="32" r="3.5" fill="#FFFFFF" stroke="currentColor" stroke-width="2.2"/>
+        <circle cx="48" cy="32" r="3.5" fill="#FFFFFF" stroke="currentColor" stroke-width="2.2"/>
+        <path d="M2 37 C20 36 44 38 62 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <path d="M58 6 c3 -2 4 -4 3 -6" fill="none" stroke="var(--c-accent)" stroke-width="2" stroke-linecap="round"/>
+      </svg>
       <span class="logo-text">Bahn<span class="logo-dash">-</span>Bingo</span>
     </div>
     <div id="net" class="net" role="status" aria-live="polite">…</div>
   </header>
 
   <div class="announcement" role="note">
-    <span class="announcement-label">Durchsage</span>
-    <span class="announcement-text">Information zu Ihrem Spiel: Bahn-Bingo funktioniert auch ohne Netz. Wir bitten um Ihr Verständnis.</span>
+    <svg class="announcement-icon" viewBox="0 0 40 32" width="34" height="27" aria-hidden="true">
+      <path d="M4 12 C4 10 5 9 7 9 L14 9 L30 2 C32 1 33 2 33 4 L33 26 C33 28 32 29 30 28 L14 21 L7 21 C5 21 4 20 4 18 Z" fill="#FFFFFF" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M11 21 L14 30" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M36 10 C38 13 38 17 36 20" fill="none" stroke="var(--c-accent)" stroke-width="2.2" stroke-linecap="round"/>
+    </svg>
+    <p class="announcement-bubble">
+      <span class="announcement-label">Durchsage:</span>
+      <span class="announcement-text">Information zu Ihrem Spiel: Bahn-Bingo funktioniert auch ohne Netz. Wir bitten um Ihr Verständnis.</span>
+    </p>
   </div>
 
   <main id="app">
-    <section class="board-display" aria-label="Zuglaufanzeige">
-      <div class="display-row">
-        <span class="display-label">Monat</span>
-        <span class="display-value" id="disp-month">–</span>
-      </div>
-      <div class="display-row display-main">
-        <span class="display-value big" id="disp-title">Dein Board</span>
+    <section class="board-display" aria-label="Dein Monat">
+      <div class="display-main">
+        <h1 class="display-title" id="disp-title">Dein Board</h1>
         <span class="display-sub" id="disp-sub"></span>
       </div>
-      <div class="display-row display-right">
+      <div class="display-score">
         <span class="display-label">Punkte</span>
         <span class="display-value" id="disp-points">0</span>
         <span class="display-delay" id="disp-pending" hidden></span>
       </div>
+      <span class="visually-hidden" id="disp-month"></span>
     </section>
 
     <div id="board" class="board" aria-label="Dein Bingo-Board"></div>
