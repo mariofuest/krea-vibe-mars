@@ -2,7 +2,7 @@
 // Strategy: try the network briefly (so updates arrive), fall back to the cached copy.
 // When you add a new file to the app, add it to FILES and bump VERSION.
 
-var VERSION = "bb-v1";
+var VERSION = "bb-v2";
 var FILES = [
   "./",
   "index.html",
@@ -10,6 +10,12 @@ var FILES = [
   "manifest.webmanifest",
   "assets/icon.svg",
   "assets/fonts/inter-latin-wght.woff2",
+  "js/rng.js",
+  "js/fields.js",
+  "js/board.js",
+  "js/scoring.js",
+  "js/profile.js",
+  "js/ui-board.js",
   "js/main.js"
 ];
 var NETWORK_TIMEOUT_MS = 2500;

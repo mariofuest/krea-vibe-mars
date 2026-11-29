@@ -20,7 +20,7 @@ Shared notes for this team and its AI agents. Agents: read this at the start of 
 
 ## Phases
 - [x] 0 Skeleton: design tokens, self-hosted Inter, manifest, service worker
-- [ ] 1 Board offline (pool, weighted draw, bingo, points, tests)
+- [x] 1 Board offline (pool, weighted draw, bingo, points, tests). Field states are a local demo toggle until Phase 2.
 - [ ] 2 Claims offline (photo, creative text, IndexedDB queue)
 - [ ] 3 Jump-and-run (4 levels, canvas)
 - [ ] 4 Supabase: schema + RLS, magic link, "Ich steige ein", sync, Funkloch-Bonus
@@ -32,6 +32,9 @@ Shared notes for this team and its AI agents. Agents: read this at the start of 
 - `index.html`: page shell and script loading order
 - `style.css`: design tokens (top) and styling
 - `js/main.js`: wiring, online indicator, service worker registration
+- `js/rng.js`, `js/fields.js` (pool), `js/board.js` (draw, bingo, score), `js/scoring.js` (comfort, dead-zone bonus): pure logic, usable in Node
+- `js/profile.js`: local board seed; `js/ui-board.js`: board screen + field sheet
+- `tests/`: run `node --test tests/`
 - `sw.js`: offline cache. **Add every new file to `FILES` and bump `VERSION`.**
 - `manifest.webmanifest`, `assets/icon.svg`: install as app
 - `assets/fonts/`: Inter (SIL OFL, license in `OFL.txt`)

@@ -32,21 +32,34 @@
   <main id="app">
     <section class="board-display" aria-label="Zuglaufanzeige">
       <div class="display-row">
-        <span class="display-label">Gleis</span>
-        <span class="display-value">1</span>
+        <span class="display-label">Monat</span>
+        <span class="display-value" id="disp-month">–</span>
       </div>
       <div class="display-row display-main">
-        <span class="display-value big">Bahn-Bingo</span>
-        <span class="display-sub">über Phase 1 – Board, Phase 2 – Claims</span>
+        <span class="display-value big" id="disp-title">Dein Board</span>
+        <span class="display-sub" id="disp-sub"></span>
       </div>
-      <div class="display-row">
-        <span class="display-label">Abfahrt</span>
-        <span class="display-delay">heute ca. +5</span>
+      <div class="display-row display-right">
+        <span class="display-label">Punkte</span>
+        <span class="display-value" id="disp-points">0</span>
+        <span class="display-delay" id="disp-pending" hidden></span>
       </div>
     </section>
 
-    <p class="intro">Hier entsteht dein Monats-Board. Bis dahin: App installieren und einmal im Flugmodus öffnen. Sie startet trotzdem.</p>
+    <div id="board" class="board" aria-label="Dein Bingo-Board"></div>
+
+    <ul class="legend">
+      <li><span class="swatch swatch-open"></span>offen</li>
+      <li><span class="swatch swatch-submitted"></span>eingereicht, wartet auf Kollegen</li>
+      <li><span class="swatch swatch-confirmed"></span>bestätigt</li>
+    </ul>
+    <p class="intro">Eine volle Reihe, Spalte oder Diagonale ist ein Bingo (+50). Felder zählen voll, sobald ein Kollege sie bestätigt.</p>
   </main>
+
+  <dialog id="sheet" class="sheet">
+    <div id="sheet-body"></div>
+    <button id="sheet-close" class="btn btn-ghost" type="button">Schließen</button>
+  </dialog>
 
   <footer class="footer">
     Internes Fan-Spiel, keine offizielle App. ·
@@ -54,6 +67,12 @@
   </footer>
 
   <!-- Load order matters: helpers first, main.js last. -->
+  <script src="js/rng.js"></script>
+  <script src="js/fields.js"></script>
+  <script src="js/board.js"></script>
+  <script src="js/scoring.js"></script>
+  <script src="js/profile.js"></script>
+  <script src="js/ui-board.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

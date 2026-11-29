@@ -1,0 +1,83 @@
+// Field pool (seed data). One entry per bingo field.
+// rarity: "common" | "medium" | "rare" | "legendary"
+// action: { type: "photo" | "creative" | "jump", prompt, level? }
+// Jump-and-run levels that are not built yet fall back to a photo proof (see mvpAction).
+
+(function (root, factory) {
+  var mod = factory();
+  if (typeof module === "object" && module.exports) module.exports = mod;
+  else { root.BB = root.BB || {}; root.BB.fields = mod; }
+})(typeof self !== "undefined" ? self : this, function () {
+  var RARITY = {
+    common:    { label: "häufig",   points: 10,  weight: 8 },
+    medium:    { label: "mittel",   points: 20,  weight: 4 },
+    rare:      { label: "selten",   points: 50,  weight: 2 },
+    legendary: { label: "legendär", points: 100, weight: 1 }
+  };
+
+  // Levels that exist in the MVP (see js/jump/ later)
+  var MVP_LEVELS = {
+    door:       "Tür aufhalten",
+    suitcase:   "Rollkoffer-Slalom",
+    platform:   "Bahnsteig-Sprint",
+    connection: "Anschlusszug-Sprint"
+  };
+
+  function photo(prompt) { return { type: "photo", prompt: prompt }; }
+  function creative(prompt) { return { type: "creative", prompt: prompt }; }
+  function jump(level, name) { return { type: "jump", level: level, prompt: name }; }
+
+  var C = "Verspätungsgrund", Z = "Zug-Zustand", L = "Legendär";
+
+  var POOL = [
+    { id: "betriebsablauf",   title: "Verzögerung im Betriebsablauf",   category: C, rarity: "common", action: photo("Foto der Anzeigetafel") },
+    { id: "bereitstellung",   title: "Verspätete Bereitstellung",       category: C, rarity: "common", action: photo("Foto der Anzeigetafel") },
+    { id: "vorherige-fahrt",  title: "Verspätung aus vorheriger Fahrt", category: C, rarity: "common", action: photo("Foto der Anzeigetafel") },
+    { id: "vorausfahrend",    title: "Vorausfahrender Zug",             category: C, rarity: "common", action: jump("overtake", "Überholen") },
+    { id: "anschlussreisende",title: "Warten auf Anschlussreisende",    category: C, rarity: "common", action: creative("Wer kommt da wohl?") },
+    { id: "bauarbeiten",      title: "Bauarbeiten",                     category: C, rarity: "common", action: photo("Foto der Baustelle") },
+    { id: "signalstoerung",   title: "Signalstörung",                   category: C, rarity: "medium", action: jump("signal", "Ampel-Timing") },
+    { id: "stellwerk",        title: "Stellwerksstörung",               category: C, rarity: "medium", action: creative("Erklär ein Stellwerk in einem Satz.") },
+    { id: "reparatur",        title: "Reparatur am Zug",                category: C, rarity: "medium", action: jump("tools", "Werkzeug einsammeln") },
+    { id: "oberleitung",      title: "Oberleitungsstörung",             category: C, rarity: "medium", action: jump("sparks", "Funken ausweichen") },
+    { id: "personal-fehlt",   title: "Personal fehlt",                  category: C, rarity: "medium", action: creative("Bewerbungsanschreiben in einem Satz.") },
+    { id: "tiere",            title: "Tiere im Gleis",                  category: C, rarity: "rare",   action: creative("Beschreib das Tier, als würdest du es zeichnen.") },
+    { id: "baum",             title: "Baum auf der Strecke",            category: C, rarity: "rare",   action: jump("branches", "Äste überspringen") },
+    { id: "tuerstoerung",     title: "Türstörung",                      category: Z, rarity: "common", action: jump("door", MVP_LEVELS.door) },
+    { id: "toilette",         title: "Toilette defekt",                 category: Z, rarity: "common", action: photo("Foto des Defekt-Schilds") },
+    { id: "bistro",           title: "Bordbistro geschlossen",          category: Z, rarity: "common", action: photo("Foto des Bistros") },
+    { id: "steckdose",        title: "Steckdose ohne Strom",            category: Z, rarity: "common", action: photo("Foto der Steckdose") },
+    { id: "reservierung",     title: "Reservierungsanzeige aus",        category: Z, rarity: "common", action: photo("Foto der Anzeige") },
+    { id: "wagenreihung",     title: "Wagenreihung umgekehrt",          category: Z, rarity: "medium", action: jump("platform", MVP_LEVELS.platform) },
+    { id: "gleiswechsel",     title: "Kurzfristiger Gleiswechsel",      category: Z, rarity: "medium", action: jump("suitcase", MVP_LEVELS.suitcase) },
+    { id: "klima",            title: "Klimaanlage kaputt",              category: Z, rarity: "medium", action: creative("Schätz die Temperatur im Wagen.") },
+    { id: "wagen-fehlt",      title: "Wagen fehlt",                     category: Z, rarity: "medium", action: photo("Foto der Wagenstandsanzeige") },
+    { id: "durchsage-unklar", title: "Unverständliche Durchsage",       category: L, rarity: "medium", action: creative("Die Durchsage als Haiku (5-7-5).") },
+    { id: "anschluss-weg",    title: "Anschluss verpasst",              category: L, rarity: "medium", action: jump("connection", MVP_LEVELS.connection) },
+    { id: "ohne-halt",        title: "Zug fährt ohne Halt durch",       category: L, rarity: "rare",   action: creative("Wo wolltest du eigentlich hin? (ohne echten Ort)") },
+    { id: "endet-hier",       title: "Zug endet hier",                  category: L, rarity: "rare",   action: photo("Foto der Anzeigetafel") },
+    { id: "sev",              title: "Schienenersatzverkehr",           category: L, rarity: "rare",   action: photo("Foto vom Bus") },
+    { id: "durchsage-kreativ",title: "Kreative Durchsage vom Personal", category: L, rarity: "rare",   action: creative("Erzähl die Durchsage nach.") },
+    { id: "puenktlich",       title: "Zug pünktlich",                   category: L, rarity: "legendary", action: photo("Foto der Anzeigetafel") }
+  ];
+
+  var FREE = { id: "zug-faehrt", title: "Zug fährt", category: "Gratis", rarity: null, free: true, action: null };
+
+  // The action actually used in the MVP: unbuilt jump levels become a photo proof.
+  function mvpAction(field) {
+    var a = field.action;
+    if (!a) return null;
+    if (a.type === "jump" && !MVP_LEVELS[a.level]) {
+      return { type: "photo", prompt: "Foto-Beweis (Level „" + a.prompt + "“ kommt später)" };
+    }
+    return a;
+  }
+
+  function byId(id) {
+    if (id === FREE.id) return FREE;
+    for (var i = 0; i < POOL.length; i++) if (POOL[i].id === id) return POOL[i];
+    return null;
+  }
+
+  return { RARITY: RARITY, POOL: POOL, FREE: FREE, MVP_LEVELS: MVP_LEVELS, mvpAction: mvpAction, byId: byId };
+});

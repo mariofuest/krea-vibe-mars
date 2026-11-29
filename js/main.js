@@ -14,6 +14,8 @@ var BB = window.BB || (window.BB = {});
   window.addEventListener("offline", updateNet);
   updateNet();
 
+  BB.uiBoard.init();
+
   // Offline support: register the service worker (needs http(s), e.g. Live Server or GitHub Pages)
   if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
     window.addEventListener("load", function () {
