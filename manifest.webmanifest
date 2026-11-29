@@ -1,0 +1,15 @@
+{
+  "name": "Bahn-Bingo",
+  "short_name": "Bahn-Bingo",
+  "description": "Ein internes Fan-Spiel: Aus Bahn-Pannen wird ein Team-Bingo.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F4F5F6",
+  "theme_color": "#E4261B",
+  "icons": [
+    { "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

@@ -1,0 +1,64 @@
+// Service worker: keeps a copy of the whole app so it starts without internet.
+// Strategy: try the network briefly (so updates arrive), fall back to the cached copy.
+// When you add a new file to the app, add it to FILES and bump VERSION.
+
+var VERSION = "bb-v1";
+var FILES = [
+  "./",
+  "index.html",
+  "style.css",
+  "manifest.webmanifest",
+  "assets/icon.svg",
+  "assets/fonts/inter-latin-wght.woff2",
+  "js/main.js"
+];
+var NETWORK_TIMEOUT_MS = 2500;
+
+self.addEventListener("install", function (event) {
+  event.waitUntil(
+    caches.open(VERSION).then(function (cache) { return cache.addAll(FILES); })
+      .then(function () { return self.skipWaiting(); })
+  );
+});
+
+self.addEventListener("activate", function (event) {
+  event.waitUntil(
+    caches.keys().then(function (keys) {
+      return Promise.all(keys.filter(function (k) { return k !== VERSION; })
+        .map(function (k) { return caches.delete(k); }));
+    }).then(function () { return self.clients.claim(); })
+  );
+});
+
+self.addEventListener("fetch", function (event) {
+  var req = event.request;
+  if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
+
+  event.respondWith(new Promise(function (resolve) {
+    var done = false;
+    function fromCache() {
+      caches.match(req, { ignoreSearch: true }).then(function (hit) {
+        if (done) return;
+        if (hit) { done = true; resolve(hit); }
+      });
+    }
+    // Slow train wifi: don't wait forever, use the cached copy after a short timeout.
+    var timer = setTimeout(fromCache, NETWORK_TIMEOUT_MS);
+
+    fetch(req).then(function (res) {
+      clearTimeout(timer);
+      if (res && res.ok) {
+        var copy = res.clone();
+        caches.open(VERSION).then(function (cache) { cache.put(req, copy); });
+      }
+      if (!done) { done = true; resolve(res); }
+    }).catch(function () {
+      clearTimeout(timer);
+      caches.match(req, { ignoreSearch: true }).then(function (hit) {
+        if (done) return;
+        done = true;
+        resolve(hit || caches.match("index.html"));
+      });
+    });
+  }));
+});

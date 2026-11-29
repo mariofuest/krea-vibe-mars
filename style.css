@@ -1,21 +1,162 @@
-html, body {
-  margin: 0;
-  height: 100%;
-  background: #111;
-  color: #ccc;
-  font-family: system-ui, sans-serif;
+/* Bahn-Bingo styles. Brand colours live in the variables below:
+   swap them for your internal brand values without touching anything else. */
+
+@font-face {
+  font-family: "Inter";
+  src: url("assets/fonts/inter-latin-wght.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
 }
+
+:root {
+  /* Accent colours */
+  --c-accent: #E4261B;        /* strong red */
+  --c-accent-dark: #B81C13;
+  --c-accent-2: #19A6B5;      /* turquoise */
+  --c-accent-2-dark: #11808C;
+
+  /* Neutrals */
+  --c-bg: #F4F5F6;            /* light grey page */
+  --c-surface: #FFFFFF;
+  --c-line: #DDE1E5;
+  --c-text: #262A30;          /* dark grey text */
+  --c-text-muted: #5E6670;
+
+  /* Station display (departure board) */
+  --c-display-bg: #14181E;
+  --c-display-tile: #222932;
+  --c-display-text: #F2F4F5;
+  --c-display-muted: #9AA4AF;
+  --c-delay: #FFD21F;         /* yellow for delays */
+
+  --font: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --radius: 12px;
+  --touch: 48px;              /* minimum touch target */
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --c-bg: #0E1115;
+    --c-surface: #181C22;
+    --c-line: #2C333C;
+    --c-text: #EEF0F2;
+    --c-text-muted: #A3ACB6;
+    --c-display-bg: #070A0D;
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; }
+
 body {
+  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
+  background: var(--c-bg);
+  color: var(--c-text);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.45;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  -webkit-tap-highlight-color: transparent;
+}
+
+a { color: var(--c-accent-2-dark); }
+@media (prefers-color-scheme: dark) { a { color: var(--c-accent-2); } }
+
+/* Top bar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px;
+  background: var(--c-surface);
+  border-bottom: 1px solid var(--c-line);
 }
-canvas {
-  background: #222;
-  max-width: 100vw;
-  max-height: 90vh;
-  image-rendering: pixelated;
+.logo { display: flex; align-items: center; gap: 10px; }
+.logo img { border-radius: 9px; display: block; }
+.logo-text { font-weight: 800; font-size: 20px; letter-spacing: -0.02em; }
+.logo-dash { color: var(--c-accent); }
+
+/* Online / offline pill */
+.net {
+  min-height: 32px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--c-display-bg);
+  color: var(--c-display-text);
 }
-.hint { font-size: 14px; }
-.hint a { color: #8af; }
+.net::before {
+  content: "";
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--c-accent-2);
+}
+.net.offline::before { background: var(--c-delay); }
+
+/* Announcement banner */
+.announcement {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: 10px 16px;
+  background: var(--c-accent);
+  color: #fff;
+  font-size: 14px;
+}
+.announcement-label {
+  flex: none;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 12px;
+}
+
+main {
+  flex: 1;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 20px 16px;
+}
+
+/* Station display (dark, light text, yellow delay) */
+.board-display {
+  background: var(--c-display-bg);
+  color: var(--c-display-text);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 12px;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+.display-row { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.display-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--c-display-muted); }
+.display-value { font-weight: 700; font-size: 20px; }
+.display-value.big { font-size: 22px; }
+.display-sub { font-size: 13px; color: var(--c-display-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.display-delay { color: var(--c-delay); font-weight: 700; }
+
+.intro { color: var(--c-text-muted); }
+
+.footer {
+  padding: 16px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--c-text-muted);
+}

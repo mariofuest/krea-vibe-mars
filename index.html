@@ -2,15 +2,58 @@
 <html lang="de">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Team Mars</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Bahn-Bingo</title>
+  <meta name="description" content="Internes Fan-Spiel: Aus Bahn-Pannen wird ein Team-Bingo.">
+  <meta name="theme-color" content="#E4261B">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon.svg">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Bahn-Bingo">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <canvas id="game" width="800" height="600"></canvas>
-  <p class="hint">Arrow keys to move. <a href="https://mariofuest.github.io/krea-vibe/">All games</a></p>
+  <header class="topbar">
+    <div class="logo" aria-label="Bahn-Bingo">
+      <img src="assets/icon.svg" alt="" width="36" height="36">
+      <span class="logo-text">Bahn<span class="logo-dash">-</span>Bingo</span>
+    </div>
+    <div id="net" class="net" role="status" aria-live="polite">…</div>
+  </header>
 
-  <!-- Open with Live Server. Load order matters: libraries and helpers first, main.js last. -->
+  <div class="announcement" role="note">
+    <span class="announcement-label">Durchsage</span>
+    <span class="announcement-text">Information zu Ihrem Spiel: Bahn-Bingo funktioniert auch ohne Netz. Wir bitten um Ihr Verständnis.</span>
+  </div>
+
+  <main id="app">
+    <section class="board-display" aria-label="Zuglaufanzeige">
+      <div class="display-row">
+        <span class="display-label">Gleis</span>
+        <span class="display-value">1</span>
+      </div>
+      <div class="display-row display-main">
+        <span class="display-value big">Bahn-Bingo</span>
+        <span class="display-sub">über Phase 1 – Board, Phase 2 – Claims</span>
+      </div>
+      <div class="display-row">
+        <span class="display-label">Abfahrt</span>
+        <span class="display-delay">heute ca. +5</span>
+      </div>
+    </section>
+
+    <p class="intro">Hier entsteht dein Monats-Board. Bis dahin: App installieren und einmal im Flugmodus öffnen. Sie startet trotzdem.</p>
+  </main>
+
+  <footer class="footer">
+    Internes Fan-Spiel, keine offizielle App. ·
+    <a href="https://mariofuest.github.io/krea-vibe/">Alle Workshop-Spiele</a>
+  </footer>
+
+  <!-- Load order matters: helpers first, main.js last. -->
   <script src="js/main.js"></script>
 </body>
 </html>

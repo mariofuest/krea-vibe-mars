@@ -1,25 +1,43 @@
-# Game: (name not chosen yet), Team Mars
+# Bahn-Bingo, Team Mars
 
 Shared notes for this team and its AI agents. Agents: read this at the start of every session and keep it short and current.
 
 ## Team
-- Size: (number of people)
-- (names)
+- Size: 1 (solo)
+- Players of the finished app: a 6-person work team (fictional test names only in this public repo)
 
 ## Concept
-- (one or two sentences: what is the game, what is the goal)
+- Offline-first PWA: each person gets a monthly 4×4 bingo board of typical train mishaps. Fields are claimed by photo, short creative text or a 5–10 s one-tap jump-and-run. Colleagues ("Stellwerk") confirm, console and place tips. Goal: interaction and empathy, not competition.
+- Full spec: the user's MVP prompt (stack adapted to workshop rules: plain HTML/JS, no build, canvas instead of Phaser, Supabase via `lib/`, tests via `node --test`).
 
-## Controls
-- Arrow keys: move
+## Decisions
+- Free field "Zug fährt" sits on a random one of the 4 inner tiles.
+- Board is generated deterministically from person + month (same on every device, no server needed).
+- Season = calendar quarter.
+- EXIF is removed by re-drawing the photo on a canvas when compressing.
+- Public repo: no real colleague names, no secrets (Teams webhook only as Supabase secret).
+- Design: own logo, no DB/E.ON marks. Colours as CSS variables at top of `style.css`.
+
+## Phases
+- [x] 0 Skeleton: design tokens, self-hosted Inter, manifest, service worker
+- [ ] 1 Board offline (pool, weighted draw, bingo, points, tests)
+- [ ] 2 Claims offline (photo, creative text, IndexedDB queue)
+- [ ] 3 Jump-and-run (4 levels, canvas)
+- [ ] 4 Supabase: schema + RLS, magic link, "Ich steige ein", sync, Funkloch-Bonus
+- [ ] 5 Stellwerk: confirm/fake, comfort reactions, tips
+- [ ] 6 Leaderboard, Teams posts (edge functions), delete-my-data page
+- [ ] 7 README setup guide, .env.example, seed script, offline test guide
 
 ## Files
-- `index.html`: page and script loading order
-- `style.css`: page styling
-- `js/main.js`: game loop and wiring
+- `index.html`: page shell and script loading order
+- `style.css`: design tokens (top) and styling
+- `js/main.js`: wiring, online indicator, service worker registration
+- `sw.js`: offline cache. **Add every new file to `FILES` and bump `VERSION`.**
+- `manifest.webmanifest`, `assets/icon.svg`: install as app
+- `assets/fonts/`: Inter (SIL OFL, license in `OFL.txt`)
 - `game.json`: title and description for the workshop gallery
 
-## Currently working on
-- (person / agent: what, which files)
-
-## Ideas / next steps
--
+## Open points
+- iOS home-screen icon needs a PNG (`apple-touch-icon`); currently SVG only (no image tool available yet).
+- Supabase account and Teams webhook permission unknown → build Teams posts so they can be switched on later.
+- `node` not installed on this machine → tests can't run here yet.
