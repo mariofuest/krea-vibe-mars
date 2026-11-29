@@ -56,10 +56,10 @@ Shared notes for this team and its AI agents. Agents: read this at the start of 
 - `js/jump/sketch.js`: hand-drawn drawing helpers (wobbly lines, rects, circles, hatching, stick figure, suitcase, train car)
 - `js/jump/engine.js`: mini-game overlay, loop, input (tap with position), runner physics incl. double jump; scene 360x360
 - `js/jump/level-*.js`: one file per level; new level: `BB.jump.register(id, def)` + add id to `MVP_LEVELS` in fields.js + script tag + sw.js
-- `tools/make-icons.js`: regenerates PNG icons (`node tools/make-icons.js`)
+- `tools/icon.html`: draws the app icon in sketch style (open with Live Server, save the images into `assets/`)
 - `tests/`: run `node --test tests/`
 - `sw.js`: offline cache. **Add every new file to `FILES` and bump `VERSION`.**
-- `manifest.webmanifest`, `assets/icon.svg`: install as app
+- `manifest.webmanifest`, `assets/icon-*.png`: install as app
 - `assets/fonts/`: Patrick Hand + Caveat (SIL OFL, licenses next to the files)
 - `game.json`: title and description for the workshop gallery
 

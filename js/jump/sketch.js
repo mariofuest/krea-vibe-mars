@@ -105,7 +105,7 @@
     ctx.lineWidth = o.width || 2.6;
     ctx.lineCap = "round";
     ctx.beginPath();
-    var start = r() * Math.PI * 2, n = 20;
+    var start = r() * Math.PI * 2, n = 32;
     for (var i = 0; i <= n + 1; i++) {
       var a = start + (i / n) * Math.PI * 2 * 1.04;
       var rr = 1 + wob(r, 0.05);

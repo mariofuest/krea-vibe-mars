@@ -2,13 +2,12 @@
 // Strategy: try the network briefly (so updates arrive), fall back to the cached copy.
 // When you add a new file to the app, add it to FILES and bump VERSION.
 
-var VERSION = "bb-v9";
+var VERSION = "bb-v10";
 var FILES = [
   "./",
   "index.html",
   "style.css",
   "manifest.webmanifest",
-  "assets/icon.svg",
   "assets/icon-180.png",
   "assets/icon-192.png",
   "assets/icon-512.png",

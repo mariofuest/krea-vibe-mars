@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>Bahn-Bingo Icon</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #eee; padding: 16px; }
+    canvas { background: #fff; margin: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+  </style>
+</head>
+<body>
+  <!-- Draws the app icon with the same sketch helpers as the game.
+       Open with Live Server, right-click an image -> "Save image as" into assets/ to update the icons. -->
+  <p>Rechtsklick auf ein Bild → „Bild speichern unter …“ → in <code>assets/</code> mit dem angegebenen Namen.</p>
+  <div id="out"></div>
+  <script src="../js/rng.js"></script>
+  <script src="../js/jump/sketch.js"></script>
+  <script>
+    function drawIcon(ctx, size, maskable) {
+      var K = BB.sketch, C = K.C;
+      ctx.save();
+      ctx.scale(size / 100, size / 100);
+      // paper with dots
+      ctx.fillStyle = C.paper; ctx.fillRect(0, 0, 100, 100);
+      ctx.fillStyle = "#E2DCCD";
+      for (var x = 4; x < 100; x += 8) for (var y = 4; y < 100; y += 8) ctx.fillRect(x, y, 0.8, 0.8);
+      var m = maskable ? 21 : 13, cell = (100 - 2 * m) / 4, gap = 1.6;
+      for (var r = 0; r < 4; r++) {
+        for (var c = 0; c < 4; c++) {
+          var fill = C.white;
+          if (r === c) fill = C.tealWash;
+          if (r === 0 && c === 3) fill = "rgba(255,210,31,0.75)";
+          K.rect(ctx, m + c * cell + gap, m + r * cell + gap, cell - 2 * gap, cell - 2 * gap,
+            { fill: fill, seed: 10 + r * 4 + c, width: 1.9, overshoot: 0.8, wobble: 0.35 });
+        }
+      }
+      // checks on the diagonal
+      for (var i = 0; i < 4; i++) {
+        var cx = m + i * cell + cell / 2, cy = m + i * cell + cell / 2, s = cell * 0.28;
+        K.path(ctx, [[cx - s, cy], [cx - s * 0.2, cy + s * 0.8], [cx + s * 1.1, cy - s * 0.9]],
+          { seed: 50 + i, width: 2.6, color: C.tealDark, wobble: 0.25 });
+      }
+      // red marker loop around the bingo diagonal
+      ctx.save();
+      ctx.translate(50, 50);
+      ctx.rotate(Math.PI / 4);
+      K.circle(ctx, 0, 0, (100 - 2 * m) * 0.74, cell * 0.62, { seed: 77, width: 2.6, stroke: C.red });
+      ctx.restore();
+      ctx.restore();
+    }
+
+    var jobs = [["icon-180.png", 180, true], ["icon-192.png", 192, false], ["icon-512.png", 512, false], ["icon-maskable-512.png", 512, true]];
+    var out = document.getElementById("out");
+    window.iconData = {};
+    jobs.forEach(function (j) {
+      var cv = document.createElement("canvas");
+      cv.width = cv.height = j[1];
+      drawIcon(cv.getContext("2d"), j[1], j[2]);
+      var fig = document.createElement("figure");
+      var img = new Image();
+      img.src = cv.toDataURL("image/png");
+      window.iconData[j[0]] = img.src;
+      fig.appendChild(img);
+      var cap = document.createElement("figcaption");
+      cap.textContent = j[0];
+      fig.appendChild(cap);
+      out.appendChild(fig);
+    });
+  </script>
+</body>
+</html>
