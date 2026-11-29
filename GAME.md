@@ -25,7 +25,7 @@ Shared notes for this team and its AI agents. Agents: read this at the start of 
 - [x] 0 Skeleton: design tokens, self-hosted Inter, manifest, service worker
 - [x] 1 Board offline (pool, weighted draw, bingo, points, tests). Field states are a local demo toggle until Phase 2.
 - [x] 2 Claims offline (photo, creative text, free-field tap, IndexedDB queue). Button "Test: Bestätigung simulieren" is TEST ONLY until Phase 5.
-- [ ] 3 Jump-and-run (4 levels, canvas)
+- [x] 3 Jump-and-run (4 levels, canvas): door, suitcase, platform, connection. Bot-checked: all winnable, not-jumping loses.
 - [ ] 4 Supabase: schema + RLS, magic link, "Ich steige ein", sync, Funkloch-Bonus
 - [ ] 5 Stellwerk: confirm/fake, comfort reactions, tips
 - [ ] 6 Leaderboard, Teams posts (edge functions), delete-my-data page
@@ -39,6 +39,9 @@ Shared notes for this team and its AI agents. Agents: read this at the start of 
 - `js/profile.js`: local board seed; `js/ui-board.js`: board screen + field sheet
 - `js/queue.js` (sync queue, pure), `js/db.js` (Dexie tables), `js/photo.js` (compress, strips EXIF), `js/claims.js` (own claims), `js/sync.js` (sends queue when online; sender is plugged in in Phase 4)
 - `lib/dexie.min.js`: Dexie 4.0.8
+- `js/jump/engine.js`: mini-game overlay, loop, pixel sprites, shared physics/scenery (scene 144x108 + 36 px ceiling band)
+- `js/jump/levels.js`: the 4 levels; new levels: `BB.jump.register(id, def)` + add id to `MVP_LEVELS` in fields.js
+- `tools/make-icons.js`: regenerates PNG icons (`node tools/make-icons.js`)
 - `tests/`: run `node --test tests/`
 - `sw.js`: offline cache. **Add every new file to `FILES` and bump `VERSION`.**
 - `manifest.webmanifest`, `assets/icon.svg`: install as app
@@ -46,6 +49,5 @@ Shared notes for this team and its AI agents. Agents: read this at the start of 
 - `game.json`: title and description for the workshop gallery
 
 ## Open points
-- iOS home-screen icon needs a PNG (`apple-touch-icon`); currently SVG only (no image tool available yet).
 - Supabase account and Teams webhook permission unknown → build Teams posts so they can be switched on later.
 - Node installed (v26) at `C:\Program Files\nodejs` (may not be on PATH in already-open terminals).
