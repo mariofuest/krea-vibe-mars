@@ -531,3 +531,62 @@ body.no-scroll { overflow: hidden; }
   pointer-events: none;
 }
 @media (min-width: 480px) { .tile-avatar { width: 32px; height: 32px; } }
+
+/* ---------- Practice ground ---------- */
+.practice { margin-top: 28px; }
+.section-title { margin: 0; font-family: var(--font-title); font-weight: 700; font-size: 34px; line-height: 1; }
+.section-sub { margin: 4px 0 12px; color: var(--c-text-muted); font-size: 16px; }
+.practice-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.practice-item {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  min-height: 64px;
+  padding: 8px 12px;
+  background: var(--c-surface);
+  border: var(--stroke) solid var(--c-ink);
+  border-radius: var(--sketch-3);
+  font: inherit; color: var(--c-ink); text-align: left;
+  cursor: pointer;
+  box-shadow: 2px 3px 0 var(--c-ink);
+}
+.practice-item:nth-child(2n) { border-radius: var(--sketch-1); rotate: 0.6deg; }
+.practice-item:nth-child(3n) { rotate: -0.5deg; }
+.practice-item:active { transform: translate(2px, 2px); box-shadow: 0 1px 0 var(--c-ink); }
+.practice-name { font-size: 18px; line-height: 1.1; }
+.practice-best { font-size: 14px; color: var(--c-text-muted); }
+.practice-best.has-best { color: var(--c-accent-2-dark); }
+
+/* ---------- Bingo celebration ---------- */
+.bingo-burst {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  background: rgba(251, 248, 241, 0.6);
+  animation: bingo-fade 0.2s ease-out;
+}
+.bingo-word {
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: clamp(72px, 22vw, 140px);
+  line-height: 1;
+  color: var(--c-accent);
+  rotate: -6deg;
+  padding: 0 18px;
+  background: linear-gradient(100deg, transparent 2%, var(--c-highlight) 5%, var(--c-highlight) 95%, transparent 98%);
+  animation: bingo-pop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+.bingo-plus { margin-top: 8px; font-size: 26px; color: var(--c-ink); rotate: 2deg; }
+.bingo-star { position: absolute; font-size: 40px; color: var(--c-accent-2-dark); animation: bingo-pop 0.6s ease-out; }
+.bingo-star-0 { top: 30%; left: 14%; }
+.bingo-star-1 { top: 24%; right: 16%; color: var(--c-delay); }
+.bingo-star-2 { bottom: 30%; left: 22%; color: var(--c-accent); }
+.bingo-star-3 { bottom: 26%; right: 20%; }
+.bingo-star-4 { top: 40%; right: 8%; font-size: 28px; }
+.bingo-out { opacity: 0; transition: opacity 0.5s ease; }
+@keyframes bingo-pop { from { transform: scale(0.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes bingo-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .bingo-word, .bingo-star, .bingo-burst { animation: none; } }

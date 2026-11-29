@@ -63,17 +63,20 @@
     return e;
   }
 
-  function play(levelId) {
+  // opts.practice: just for fun (button says "Fertig" instead of "Feld einreichen")
+  function play(levelId, opts) {
     var def = levels[levelId];
     if (!def) return Promise.resolve(null);
     // make sure the handwriting fonts are ready for canvas text
     var fontsReady = document.fonts && document.fonts.load
       ? Promise.all([document.fonts.load("20px 'Patrick Hand'"), document.fonts.load("700 20px Caveat")]).catch(function () {})
       : Promise.resolve();
-    return fontsReady.then(function () { return run(levelId, def); });
+    return fontsReady.then(function () { return run(levelId, def, opts || {}); });
   }
 
-  function run(levelId, def) {
+  function buzz(pattern) { try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {} }
+
+  function run(levelId, def, opts) {
     return new Promise(function (resolve) {
       var ov = el("div", "jump-overlay");
       ov.setAttribute("role", "dialog");
@@ -159,7 +162,7 @@
         status.textContent = "Geschafft in " + (ms / 1000).toFixed(1) + " s" + (attempts > 1 ? " (Versuch " + attempts + ")" : "") + "!";
         tapHint.textContent = "";
         actions.textContent = "";
-        var ok = el("button", "btn btn-primary", "Feld einreichen");
+        var ok = el("button", "btn btn-primary", opts.practice ? "Fertig" : "Feld einreichen");
         ok.type = "button";
         ok.addEventListener("click", function () {
           finish({ level: levelId, ms: ms, attempts: attempts, seed: seed });
@@ -180,11 +183,13 @@
           var r = def.update(state, dt, tap, t);
           tap = null;
           if (r && r.fail) {
+            buzz(120);
             mode = "fail";
             status.textContent = r.fail;
             tapHint.textContent = "Tippen = sofort nochmal";
             lockUntil = performance.now() + 350;   // avoid an accidental instant retry
           } else if (r && r.win) {
+            buzz([40, 60, 40]);
             showWin();
           }
         }

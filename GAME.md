@@ -49,7 +49,8 @@ Shared notes for this team and its AI agents. Agents: read this at the start of 
 - `js/main.js`: wiring, online indicator, service worker registration
 - `js/rng.js`, `js/fields.js` (pool), `js/board.js` (draw, bingo, score), `js/scoring.js` (comfort, dead-zone bonus): pure logic, usable in Node
 - `js/profile.js`: name, character, board seed (localStorage); `js/avatars.js`: the 6 characters + portrait rendering; `js/ui-profile.js`: welcome/profile dialog
-- `js/ui-board.js`: board screen + field sheet
+- `js/ui-board.js`: board screen + field sheet + bingo celebration
+- `js/practice.js`: "Übungsplatz" below the board (all mini-games, local best times in localStorage `bb-best`)
 - `js/queue.js` (sync queue, pure), `js/db.js` (Dexie tables), `js/photo.js` (compress, strips EXIF), `js/claims.js` (own claims), `js/sync.js` (sends queue when online; sender is plugged in in Phase 4)
 - `lib/dexie.min.js`: Dexie 4.0.8
 - `js/jump/sketch.js`: hand-drawn drawing helpers (wobbly lines, rects, circles, hatching, stick figure, suitcase, train car)

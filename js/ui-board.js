@@ -10,6 +10,20 @@
   var ids, month;
   var claimsByCell = {};
   var openUrls = [];
+  var lastBingos = null;   // to notice a new bingo
+
+  // Big hand-drawn "BINGO!" for a moment
+  function celebrate(count) {
+    var box = el("div", "bingo-burst");
+    box.setAttribute("role", "status");
+    box.appendChild(el("span", "bingo-word", count > 1 ? count + "× BINGO!" : "BINGO!"));
+    box.appendChild(el("span", "bingo-plus", "+50 Punkte"));
+    ["✦", "★", "✦", "★", "✦"].forEach(function (c, k) { box.appendChild(el("span", "bingo-star bingo-star-" + k, c)); });
+    document.body.appendChild(box);
+    try { if (navigator.vibrate) navigator.vibrate([60, 80, 60, 80, 120]); } catch (e) {}
+    setTimeout(function () { box.classList.add("bingo-out"); }, 1700);
+    setTimeout(function () { box.remove(); }, 2200);
+  }
 
   function el(tag, cls, text) {
     var e = document.createElement(tag);
@@ -91,6 +105,8 @@
     });
 
     renderHeader(score, st);
+    if (lastBingos !== null && score.bingos > lastBingos) celebrate(score.bingos);
+    lastBingos = score.bingos;
     return score;
   }
 
@@ -203,6 +219,7 @@
     body.appendChild(button("btn-primary", "Los geht's", function () {
       closeSheet();
       BB.jump.play(action.level).then(function (run) {
+        if (run) BB.best.record(run);
         if (run) submit(i, { type: "jump", run: run });
       });
     }));

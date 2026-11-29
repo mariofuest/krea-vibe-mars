@@ -61,6 +61,7 @@
 
   J.register("suitcase", {
     name: "Rollkoffer-Slalom",
+    fixedTime: true,   // everyone needs the same time: no best time, just "geschafft"
     hint: "Tippen = Springen, in der Luft nochmal = Doppelsprung. Unter Schildern: NICHT springen!",
     create: function (rand) {
       return { rand: rand, p: U.makePlayer(PX), scroll: 0, obs: [], next: 0.7, spawned: 0, lastKind: null, lastArrival: 0 };

@@ -17,6 +17,7 @@
 
   J.register("clean", {
     name: "Toilette putzen",
+    fixedTime: true,   // everyone needs the same time: no best time, just "geschafft"
     hint: "Tippe auf Dreck zum Wegwischen, große Flecken zweimal. Fliegen antippen, bevor sie landen!",
     create: function (rand) {
       return { rand: rand, blobs: [], flies: [], next: 0.4, nextFly: 2.2, stink: 0, wipes: [], sponge: null };

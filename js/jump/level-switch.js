@@ -58,6 +58,7 @@
 
   J.register("switch", {
     name: "Weichen stellen",
+    fixedTime: true,   // everyone needs the same time: no best time, just "geschafft"
     hint: "Tippe auf das Gleis mit gleicher Farbe UND gleichem Symbol wie der Zug. Schnell!",
     create: function (rand) {
       var s = { rand: rand, dest: pickDestinations(rand), sel: Math.floor(rand() * 4), trains: [], spawned: 0,
