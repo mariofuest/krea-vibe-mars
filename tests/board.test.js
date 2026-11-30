@@ -13,9 +13,9 @@ test("board: 'Zug fährt' and every pool field exactly once, always the same ord
   assert.deepStrictEqual(board.layout(), ids, "layout must never change between calls");
 });
 
-test("board has 8 full rows of 4, no half row", function () {
+test("board has 7 full rows of 4, no half row", function () {
   assert.strictEqual(board.CELLS % board.COLS, 0);
-  assert.strictEqual(board.LINES.length, 8);
+  assert.strictEqual(board.LINES.length, 7);
   board.LINES.forEach(function (l) { assert.strictEqual(l.length, 4); });
 });
 
@@ -28,7 +28,7 @@ test("every row except the legend row has at most one rare/legendary field", fun
 });
 
 test("removed fields are gone", function () {
-  ["bauarbeiten", "oberleitung", "betriebsablauf"].forEach(function (id) { assert.strictEqual(fields.byId(id), null, id); });
+  ["bauarbeiten", "oberleitung", "betriebsablauf", "neuer-grund", "durchsage-unklar", "eigene-durchsage-2", "eigene-durchsage-3", "sev"].forEach(function (id) { assert.strictEqual(fields.byId(id), null, id); });
 });
 
 function marks(indices) {
@@ -39,12 +39,12 @@ function marks(indices) {
 
 test("bingo = a full row; columns and partial rows don't count", function () {
   assert.strictEqual(board.findBingos(marks([0, 1, 2, 3])).length, 1);
-  assert.strictEqual(board.findBingos(marks([28, 29, 30, 31])).length, 1);
-  assert.strictEqual(board.findBingos(marks([0, 4, 8, 12, 16, 20, 24, 28])).length, 0, "a column is no bingo");
+  assert.strictEqual(board.findBingos(marks([24, 25, 26, 27])).length, 1);
+  assert.strictEqual(board.findBingos(marks([0, 4, 8, 12, 16, 20, 24])).length, 0, "a column is no bingo");
   assert.strictEqual(board.findBingos(marks([1, 2, 3, 4])).length, 0);
   assert.strictEqual(board.findBingos(marks([0, 1, 2, 3, 4, 5, 6, 7])).length, 2);
   var all = []; for (var i = 0; i < board.CELLS; i++) all.push(i);
-  assert.strictEqual(board.findBingos(marks(all)).length, 8);
+  assert.strictEqual(board.findBingos(marks(all)).length, 7);
 });
 
 test("score: only confirmed fields count, submitted are pending, Zug fährt gives 5 points", function () {
@@ -79,16 +79,23 @@ test("points per rarity and for the start tile", function () {
   assert.strictEqual(fields.RARITY.rare.points, 50);
   assert.strictEqual(fields.RARITY.legendary.points, 75);
   assert.strictEqual(fields.pointsOf(fields.FREE), 5);
+  assert.strictEqual(fields.pointsOf(fields.byId("puenktlich")), 20, "Zug pünktlich: legendary but 20 points");
 });
 
 test("pool: unique ids; mini-game mapping", function () {
-  assert.strictEqual(fields.POOL.length, 31);
-  assert.strictEqual(new Set(fields.POOL.map(function (f) { return f.id; })).size, 31);
+  assert.strictEqual(fields.POOL.length, 27);
+  assert.strictEqual(new Set(fields.POOL.map(function (f) { return f.id; })).size, 27);
   assert.strictEqual(fields.mvpAction(fields.byId("baum")).type, "photo");
   assert.strictEqual(fields.mvpAction(fields.byId("tuerstoerung")).level, "door");
   assert.strictEqual(fields.mvpAction(fields.byId("toilette")).level, "clean");
   assert.strictEqual(fields.mvpAction(fields.byId("stellwerk")).level, "switch");
   assert.strictEqual(fields.mvpAction(fields.byId("personal-fehlt")).level, "quiz");
+  assert.strictEqual(fields.mvpAction(fields.byId("bistro")).level, "bistro");
+  assert.strictEqual(fields.mvpAction(fields.byId("klima")).level, "aircon");
+  assert.strictEqual(fields.mvpAction(fields.byId("ohne-halt")).level, "wordsearch");
+  assert.strictEqual(fields.mvpAction(fields.byId("anschlussreisende")).level, "connection");
+  assert.strictEqual(fields.mvpAction(fields.byId("anschluss-weg")).type, "photo");
+  assert.ok(fields.byId("verspaetung-1h"), "Verspätung > 1 h exists");
   assert.strictEqual(fields.mvpAction(fields.FREE).type, "free");
 });
 
