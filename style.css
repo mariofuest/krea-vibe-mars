@@ -459,7 +459,9 @@ body.no-scroll { overflow: hidden; }
 .jump-canvas {
   width: 100%;
   max-width: 480px;
-  aspect-ratio: 144 / 144;
+  aspect-ratio: 1 / 1;
+  height: auto;
+  display: block;
   border: 3px solid var(--c-ink);
   border-radius: var(--sketch-3);
   background: var(--c-display-bg);

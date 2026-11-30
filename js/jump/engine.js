@@ -96,6 +96,17 @@
       var dpr = Math.min(3, window.devicePixelRatio || 1);
       canvas.width = S * dpr; canvas.height = S * dpr;
       var ctx = canvas.getContext("2d");
+      var scale = dpr;
+      // Make the drawing buffer exactly as big as the canvas appears on screen, so no browser has
+      // to stretch it (Firefox showed it unscaled and cut off). Also keeps the lines sharp.
+      function fit() {
+        var cssW = canvas.clientWidth;
+        if (!cssW) return;
+        var ratio = Math.min(3, window.devicePixelRatio || 1);
+        var px = Math.round(cssW * ratio);
+        if (canvas.width !== px) { canvas.width = px; canvas.height = px; }
+        scale = px / S;
+      }
 
       var hud = el("div", "jump-hud", "");
       var status = el("div", "jump-status", def.hint);
@@ -222,7 +233,8 @@
             showWin();
           }
         }
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        fit();
+        ctx.setTransform(scale, 0, 0, scale, 0, 0);
         def.draw(ctx, state || preview, state ? t : now / 1000);
         if (state) hud.textContent = def.hud(state, t) || "";
         if (mode === "fail") {

@@ -52,6 +52,18 @@ var BB = window.BB || (window.BB = {});
   BB.practice.init();
   BB.backend.init();
   BB.uiTeam.init();
+
+  // Developer helper: index.html#play=<level> opens that mini-game right away (for browser checks)
+  var devPlay = /#play=(\w+)/.exec(location.hash);
+  if (devPlay && BB.jump.has(devPlay[1])) {
+    var welcome = document.getElementById("welcome");
+    if (welcome.open) welcome.close();
+    BB.jump.play(devPlay[1], { practice: true });
+    setTimeout(function () {
+      var ov = document.querySelector(".jump-overlay");
+      if (ov) ov.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+    }, 200);
+  }
   document.addEventListener("bb-profile", function () { BB.uiBoard.reload(); });
 
   // Offline support: register the service worker (needs http(s), e.g. Live Server or GitHub Pages)
