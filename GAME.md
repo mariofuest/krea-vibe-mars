@@ -71,5 +71,5 @@ Shared notes for this team and its AI agents. Agents: read this at the start of 
 
 ## Open points
 - Quiz facts: checked against de.wikipedia (Nov 2026); 2025 punctuality 60.1 % given by the user. "Aha" question replaces "shortest station name" (Au is officially "Au (Sieg)").
-- Supabase account and Teams webhook permission unknown → build Teams posts so they can be switched on later.
+- Supabase: account exists. Schema + RLS ready in `supabase/migrations/001_init.sql` (profiles with on_trip flag, claims, confirmations, reactions, comments, tips, private photos bucket, delete_my_data()). Next: user runs it in the SQL editor and gives Project URL + anon key; then wire login (magic link) + sync sender. Teams webhook permission still unknown.
 - Node installed (v26) at `C:\Program Files\nodejs` (may not be on PATH in already-open terminals).
