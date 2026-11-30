@@ -71,6 +71,8 @@
     </ul>
     <p class="intro">Das Board gilt das ganze Jahr. Eine volle Reihe ist ein Bingo (+50). Felder zählen voll, sobald ein Kollege sie bestätigt.</p>
 
+    <section id="team" class="team" aria-label="Team"></section>
+
     <section class="practice" aria-labelledby="practice-title">
       <h2 id="practice-title" class="section-title">Lokschuppen</h2>
       <p class="section-sub">Alle Mini-Spiele zum Üben, auch ohne Feld. Zählt nicht fürs Board.</p>
@@ -90,6 +92,8 @@
 
   <!-- Load order matters: helpers first, main.js last. -->
   <script src="lib/dexie.min.js"></script>
+  <script src="lib/supabase.min.js"></script>
+  <script src="js/config.js"></script>
   <script src="js/rng.js"></script>
   <script src="js/fields.js"></script>
   <script src="js/board.js"></script>
@@ -117,6 +121,8 @@
   <script src="js/ui-profile.js"></script>
   <script src="js/practice.js"></script>
   <script src="js/ui-board.js"></script>
+  <script src="js/backend.js"></script>
+  <script src="js/ui-team.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

@@ -44,7 +44,7 @@ Shared notes for this team and its AI agents. Agents: read this at the start of 
   - quiz ("Personal fehlt"): Bahn-Quiz, 4 random standalone questions per round from `js/quiz-data.js` (40 questions, estimate + multiple choice, explanation after each answer). 3 of 4 correct = field won. Best score = most correct.
   - staff ("Personal verteilen"): retired for now (user didn't get it); file `js/jump/level-staff.js` kept but not loaded.
   - Test "every mini-game can be reached through at least one field" guards the field mapping. ~3 games per monthly board on average.
-- [ ] 4 Supabase: schema + RLS, magic link, "Ich steige ein", sync, Funkloch-Bonus
+- [x] 4 Supabase: schema + RLS, magic link, "Ich steige ein", sync, Funkloch-Bonus (needs end-to-end test with real logins)
 - [ ] 5 Stellwerk: confirm/fake, comfort reactions, tips
 - [ ] 6 Leaderboard, Teams posts (edge functions), delete-my-data page
 - [ ] 7 README setup guide, .env.example, seed script, offline test guide
@@ -71,5 +71,5 @@ Shared notes for this team and its AI agents. Agents: read this at the start of 
 
 ## Open points
 - Quiz facts: checked against de.wikipedia (Nov 2026); 2025 punctuality 60.1 % given by the user. "Aha" question replaces "shortest station name" (Au is officially "Au (Sieg)").
-- Supabase: account exists. Schema + RLS ready in `supabase/migrations/001_init.sql` (profiles with on_trip flag, claims, confirmations, reactions, comments, tips, private photos bucket, delete_my_data()). Next: user runs it in the SQL editor and gives Project URL + anon key; then wire login (magic link) + sync sender. Teams webhook permission still unknown.
+- Supabase: project sanhohvrusihupvbqpbw, publishable key in `js/config.js` (public by design, RLS protects data; never put a secret key there). Migrations: `001_init.sql` (run), `002_grants.sql` (table rights for logged-in users, must be run). App: `lib/supabase.min.js` (2.118.0), `js/backend.js` (magic link/code login, profile upsert, on_trip, claim+photo sync as queue sender, pull confirmations, team data, confirm/react/comment, delete_my_data), `js/ui-team.js` (Team section). Not yet: tips UI, leaderboard, Teams posts, README. Teams webhook permission still unknown.
 - Node installed (v26) at `C:\Program Files\nodejs` (may not be on PATH in already-open terminals).

@@ -80,6 +80,7 @@
     body.appendChild(go);
 
     if (!firstTime) {
+      body.appendChild(deleteBlock(dlg));
       var cancel = el("button", "btn btn-ghost", "Abbrechen");
       cancel.type = "button";
       cancel.addEventListener("click", function () { dlg.close(); });
@@ -89,6 +90,31 @@
     dlg.oncancel = firstTime ? function (e) { e.preventDefault(); } : null;
     if (!dlg.open) dlg.showModal();
     if (!p.name) setTimeout(function () { input.focus(); }, 50);
+  }
+
+  // "Daten löschen": everything of this person, on this device and on the server
+  function deleteBlock(dlg) {
+    var wrap = el("div", "delete-block");
+    var first = el("button", "btn btn-ghost btn-test", "Alle meine Daten löschen");
+    first.type = "button";
+    first.addEventListener("click", function () {
+      wrap.textContent = "";
+      wrap.appendChild(el("p", "sheet-note", "Wirklich alles löschen? Profil, Felder, Fotos, Bestätigungen und Kommentare, hier und im Team. Das lässt sich nicht rückgängig machen."));
+      var yes = el("button", "btn btn-primary", "Ja, alles löschen");
+      yes.type = "button";
+      yes.addEventListener("click", function () {
+        yes.disabled = true;
+        BB.backend.deleteMyData().then(function () { dlg.close(); location.reload(); }, function (e) {
+          console.warn(e); yes.disabled = false; BB.announce("Löschen hat nicht geklappt. Bist du online?");
+        });
+      });
+      var no = el("button", "btn btn-ghost", "Doch nicht");
+      no.type = "button";
+      no.addEventListener("click", function () { wrap.replaceWith(deleteBlock(dlg)); });
+      wrap.appendChild(yes); wrap.appendChild(no);
+    });
+    wrap.appendChild(first);
+    return wrap;
   }
 
   function init() {

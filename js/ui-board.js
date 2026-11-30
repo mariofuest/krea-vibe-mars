@@ -264,7 +264,7 @@
         BB.claims.withdraw(claim).then(reload).then(closeSheet);
       }));
     }
-    if (!claim.confirmed) {
+    if (!claim.confirmed && !(BB.backend && BB.backend.user())) {
       // TEST ONLY until colleagues can confirm (Phase 5)
       body.appendChild(button("btn-ghost btn-test", "Test: Bestätigung durch Kollegen simulieren", function () {
         BB.claims.simulateConfirm(claim).then(reload).then(closeSheet);

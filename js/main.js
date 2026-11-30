@@ -50,6 +50,8 @@ var BB = window.BB || (window.BB = {});
   BB.uiBoard.init().then(function () { BB.sync.kick(); });
   BB.uiProfile.init();
   BB.practice.init();
+  BB.backend.init();
+  BB.uiTeam.init();
   document.addEventListener("bb-profile", function () { BB.uiBoard.reload(); });
 
   // Offline support: register the service worker (needs http(s), e.g. Live Server or GitHub Pages)
