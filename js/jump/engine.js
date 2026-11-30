@@ -7,7 +7,10 @@
 // A level def: {
 //   name, hint,
 //   create(rand) -> state,
-//   update(state, dt, tap, t) -> undefined | { win: true } | { fail: "message" },
+//   update(state, dt, tap, t, input) -> undefined | { win: true } | { fail: "message" },
+//     input (for swipe / drag games): { down, pos, pressed, released, segs }
+//       down: finger/mouse is pressed; pos: current position; pressed / released: this frame only;
+//       segs: swipe line pieces since last frame [{x1,y1,x2,y2}] (all in scene coordinates)
 //   draw(ctx, state, t),          // scene is S x S (360 x 360)
 //   hud(state, t) -> short status text
 // }
@@ -112,6 +115,11 @@
       var mode = "ready";   // ready | play | fail | win
       var state = null, t = 0, attempts = 0, seed = 0, tap = null, lockUntil = 0, raf = 0, last = 0;
       var preview = def.create(BB.rng.create(1));
+      var input = { down: false, pos: null, pressed: null, released: null, segs: [] };
+      function scenePos(e) {
+        var r = canvas.getBoundingClientRect();
+        return { x: (e.clientX - r.left) / r.width * S, y: (e.clientY - r.top) / r.height * S };
+      }
 
       function start() {
         attempts++;
@@ -119,6 +127,7 @@
         state = def.create(BB.rng.create(seed));
         t = 0;
         tap = null;
+        input = { down: false, pos: null, pressed: null, released: null, segs: [] };
         mode = "play";
         status.textContent = def.hint;
         tapHint.textContent = "";
@@ -144,11 +153,27 @@
         e.preventDefault();
         var pos = null;
         if (e.target === canvas) {
-          var r = canvas.getBoundingClientRect();
-          pos = { x: (e.clientX - r.left) / r.width * S, y: (e.clientY - r.top) / r.height * S };
+          pos = scenePos(e);
+          if (mode === "play") {
+            input.down = true; input.pos = pos; input.pressed = pos;
+            try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+          }
         }
         onTap(pos);
       });
+      canvas.addEventListener("pointermove", function (e) {
+        if (!input.down) return;
+        var p = scenePos(e);
+        input.segs.push({ x1: input.pos.x, y1: input.pos.y, x2: p.x, y2: p.y });
+        input.pos = p;
+      });
+      function release(e) {
+        if (!input.down) return;
+        input.down = false;
+        input.released = e && e.clientX != null ? scenePos(e) : input.pos;
+      }
+      canvas.addEventListener("pointerup", release);
+      canvas.addEventListener("pointercancel", release);
       function onKey(e) {
         if (e.key === " " || e.key === "ArrowUp" || e.key === "Enter") { e.preventDefault(); onTap(null); }
         if (e.key === "Escape") finish(null);
@@ -183,8 +208,9 @@
         last = now;
         if (mode === "play") {
           t += dt;
-          var r = def.update(state, dt, tap, t);
+          var r = def.update(state, dt, tap, t, input);
           tap = null;
+          input.pressed = null; input.released = null; input.segs = [];
           if (r && r.fail) {
             buzz(120);
             mode = "fail";

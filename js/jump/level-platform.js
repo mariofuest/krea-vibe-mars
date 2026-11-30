@@ -1,109 +1,194 @@
-// Level "Bahnsteig-Sprint": reversed car order! Find your car and tap in front of its door to board.
-// Tap elsewhere = jump (benches, suitcases, people coming towards you). Run past your door and you
-// have to turn around. Bumping into something costs time. Departure is coming.
+// Level "Bahnsteig-Sprint" (Wagenreihung umgekehrt): a race against two other travellers
+// for the last free seat in car 21, which is at the far end today.
+//   Tap the LOWER half = jump (over suitcases and pigeons) / drop down from the bridge.
+//   Tap the UPPER half = climb onto the footbridge above (where there is one): fewer people up there.
+//   Bananas = turbo. Travel groups slow you down, suitcases and pigeons make you stumble.
+// Only first place wins.
 
 (function () {
   var J = BB.jump, K = BB.sketch, C = K.C, U = J.util;
-  var S = U.S, G = U.GROUND;
-  var CAR_W = 300, CAR_GAP = 16, DOOR_OFF = 200, DOOR_W = 48, RUN = 230, FIRST_CAR = 260;
-  var NUMBERS = [26, 25, 24, 23, 22, 21];    // reversed order: the joke of the level
+  var S = U.S;
+  var LOW = 300, HIGH = 172, PX = 90;
+  var LENGTH = 2300, BASE = 235, BOOST = 140, BOOST_T = 1.4, SUPER_V = 760;
 
   function between(r, a, b) { return a + r() * (b - a); }
-  function carX(i) { return FIRST_CAR + i * (CAR_W + CAR_GAP); }
-  function doorX(i) { return carX(i) + DOOR_OFF; }
+
+  function buildCourse(rand) {
+    var bridges = [{ x0: 520, x1: 1020 }, { x0: 1420, x1: 1950 }];
+    var obs = [], bananas = [];
+    for (var x = 300; x < LENGTH - 150; x += between(rand, 120, 190)) {
+      var r = rand();
+      if (r < 0.3) obs.push({ kind: "case", x: x, w: 28, h: 32 });
+      else if (r < 0.55) obs.push({ kind: "pigeon", x: x, w: 22, h: 18 });
+      else if (r < 0.8) obs.push({ kind: "group", x: x, w: 80, h: 46 });
+      else bananas.push({ x: x, lane: "low" });
+    }
+    bridges.forEach(function (b) {
+      for (var bx = b.x0 + 120; bx < b.x1 - 60; bx += between(rand, 150, 220)) bananas.push({ x: bx, lane: "high" });
+    });
+    return { bridges: bridges, obs: obs, bananas: bananas };
+  }
+
+  function bridgeAt(s, x) {
+    for (var i = 0; i < s.bridges.length; i++) if (x >= s.bridges[i].x0 && x <= s.bridges[i].x1) return s.bridges[i];
+    return null;
+  }
 
   J.register("platform", {
     name: "Bahnsteig-Sprint",
-    hint: "Lauf zu deinem Wagen und tippe direkt vor seiner Tür. Sonst: Tippen = Springen.",
+    hint: "Rennen um den letzten Platz! Unten tippen = springen, oben tippen = auf die Brücke. Bananen = Turbo!",
     create: function (rand) {
-      var target = 2 + Math.floor(rand() * 3);          // car index 2..4
-      var obs = [];
-      var x = 330;
-      var end = doorX(target) + 260;
-      while (x < end) {
-        var r = rand();
-        // keep the doors free so boarding is always possible
-        var nearDoor = false;
-        for (var i = 0; i < NUMBERS.length; i++) if (Math.abs(x - doorX(i) - DOOR_W / 2) < 70) nearDoor = true;
-        if (!nearDoor) {
-          if (r < 0.35) obs.push({ kind: "bench", x: x, w: 46, h: 22 });
-          else if (r < 0.65) obs.push({ kind: "case", x: x, w: 28, h: 32, color: [C.red, C.teal, C.purple][Math.floor(rand() * 3)] });
-          else obs.push({ kind: "person", x: x + 140, w: 16, h: 46, vx: -between(rand, 40, 70) });
-        }
-        x += between(rand, 150, 230);
-      }
-      var cleanTime = (doorX(target) - 70) / RUN;
+      var c = buildCourse(rand);
       return {
-        p: U.makePlayer(70), wx: 70, dir: 1, target: target, obs: obs, cam: 0,
-        limit: Math.round((cleanTime + 2.2) * 10) / 10, boarded: false, msg: 0
+        rand: rand, bridges: c.bridges, obs: c.obs, bananas: c.bananas,
+        p: U.makePlayer(PX), wx: 0, boost: 0, slow: 0, dropping: false,
+        rivals: [
+          { name: "Herr Eilig", x: 40, speed: BASE * 1.05, boost: 0, stumble: 0, look: { hat: "cap", hatColor: C.purple } },
+          { name: "Frau Koffer", x: -30, speed: BASE * 1.1, boost: 0, stumble: 0, look: { hair: "bun", bag: C.yellow } }
+        ],
+        pops: [], done: false
       };
     },
     update: function (s, dt, tap, t) {
-      var door = doorX(s.target);
-      var atDoor = s.p.onGround && s.wx > door - 6 && s.wx < door + DOOR_W + 6;
+      var p = s.p;
+      var onHigh = p.onGround && Math.abs(p.y - HIGH) < 2;
       if (tap) {
-        if (atDoor) return { win: true };
-        U.jumpPlayer(s.p, false);
-      }
-      U.stepPlayer(s.p, dt);
-      if (s.p.stumble <= 0) s.wx += RUN * s.dir * dt;
-      // ran past the door: turn around
-      if (s.dir > 0 && s.wx > door + DOOR_W + 90) { s.dir = -1; s.msg = 1.2; }
-      if (s.dir < 0 && s.wx < door - 90) { s.dir = 1; s.msg = 1.2; }
-      if (s.msg > 0) s.msg -= dt;
-
-      var pb = U.playerBox({ x: s.wx, y: s.p.y });
-      for (var k = 0; k < s.obs.length; k++) {
-        var o = s.obs[k];
-        if (o.vx) o.x += o.vx * dt;
-        if (o.hit) continue;
-        if (U.overlap(pb, { x: o.x + 3, y: G - o.h + 3, w: o.w - 6, h: o.h - 3 })) {
-          o.hit = true;
-          s.p.stumble = 0.55;
+        var upper = tap.y != null && tap.y < 200;
+        if (upper && !onHigh && p.onGround && bridgeAt(s, s.wx + 40)) {
+          p.vy = -SUPER_V; p.onGround = false; p.jumps = 1; s.dropping = false;
+        } else if (!upper && onHigh) {
+          s.dropping = true; p.onGround = false;
+        } else {
+          U.jumpPlayer(p, false);
         }
       }
-      // camera follows the player, looking ahead in running direction
-      var want = s.wx - (s.dir > 0 ? 110 : 250);
-      s.cam += (want - s.cam) * Math.min(1, dt * 4);
-      if (t >= s.limit) return { fail: "Abfahrt! Wagen " + NUMBERS[s.target] + " ist ohne dich los." };
-    },
-    draw: function (ctx, s, t) {
-      var boil = Math.floor(t * 6) * 71;
-      var cam = s.cam;
-      K.paper(ctx, S, S, cam * 0.5);
-      // the train
-      for (var i = 0; i < NUMBERS.length; i++) {
-        var x = carX(i) - cam;
-        if (x > S + 10 || x + CAR_W < -10) continue;
-        K.car(ctx, x, 120, CAR_W, 150, {
-          seed: 400 + i * 50 + boil, door: DOOR_OFF, doorW: DOOR_W, doorOpen: true,
-          label: String(NUMBERS[i]), labelFill: i === s.target ? C.yellow : C.white
-        });
-      }
-      // obstacles
-      s.obs.forEach(function (o, k) {
-        if (o.hit) return;
-        var ox = o.x - cam;
-        if (ox < -60 || ox > S + 60) return;
-        if (o.kind === "bench") {
-          K.rect(ctx, ox, G - o.h, o.w, 8, { fill: C.brown, seed: 500 + k + boil, width: 2.2 });
-          K.line(ctx, ox + 6, G - o.h + 8, ox + 6, G, { seed: 510 + k, width: 2.2 });
-          K.line(ctx, ox + o.w - 6, G - o.h + 8, ox + o.w - 6, G, { seed: 520 + k, width: 2.2 });
-        } else if (o.kind === "case") {
-          K.suitcase(ctx, ox, G, o.w, o.h, o.color, 530 + k + boil);
-        } else {
-          K.stickman(ctx, ox + 8, G, { pose: "run", t: t, seed: 540 + k * 7 + boil, flip: true, bag: C.yellow });
+      // floor: the bridge if we are above it (and not dropping), else the platform
+      var br = bridgeAt(s, s.wx);
+      var floor = (br && !s.dropping && p.y <= HIGH + 2) ? HIGH : LOW;
+      U.stepPlayer(p, dt, floor);
+      if (p.onGround && p.y >= LOW - 1) s.dropping = false;
+
+      // speed
+      if (s.boost > 0) s.boost -= dt;
+      var speed = BASE + (s.boost > 0 ? BOOST : 0);
+      if (s.slow > 0) { s.slow -= dt; speed *= 0.45; }
+      if (p.stumble > 0) speed = 40;
+      s.wx += speed * dt;
+
+      var onLow = p.y > HIGH + 20;
+      var box = { x: s.wx - 7, y: p.y - 46, w: 14, h: 44 };
+      // obstacles only on the platform
+      s.obs.forEach(function (o) {
+        if (o.hit || !onLow) return;
+        var ob = { x: o.x + 3, y: LOW - o.h, w: o.w - 6, h: o.h };
+        if (U.overlap(box, ob)) {
+          o.hit = true;
+          if (o.kind === "group") { s.slow = 0.9; s.pops.push({ x: o.x, y: LOW - 70, text: "Entschuldigung …", life: 0.9 }); }
+          else { p.stumble = 0.5; s.pops.push({ x: o.x, y: LOW - 60, text: o.kind === "pigeon" ? "Gurr!" : "Autsch!", life: 0.7 }); }
         }
       });
-      U.drawPlayer(ctx, { x: s.wx - cam, y: s.p.y, onGround: s.p.onGround, stumble: s.p.stumble }, t, null, s.dir < 0);
-      K.ground(ctx, 0, S, G, cam, 41);
-      // your car on a note
-      K.rect(ctx, 12, 12, 118, 34, { fill: C.white, seed: 600, width: 2.2 });
-      K.text(ctx, "Dein Wagen: " + NUMBERS[s.target], 71, 30, { size: 19 });
-      if (s.msg > 0) K.text(ctx, "Zu weit! Umdrehen!", S / 2, 96, { size: 28, title: true, bold: true, color: C.red, rotate: -0.05 });
+      s.bananas.forEach(function (b) {
+        if (b.taken) return;
+        var by = b.lane === "high" ? HIGH : LOW;
+        if (Math.abs(b.x - s.wx) < 16 && Math.abs(p.y - by) < 30) {
+          b.taken = true; s.boost = BOOST_T;
+          s.pops.push({ x: b.x, y: by - 60, text: "Turbo!", life: 0.7 });
+        }
+      });
+      // rivals: run along the platform, stumble now and then, take bananas
+      s.rivals.forEach(function (r, k) {
+        if (r.stumble > 0) { r.stumble -= dt; r.x += 40 * dt; }
+        else r.x += (r.speed + (r.boost > 0 ? BOOST * 0.8 : 0)) * dt;
+        if (r.boost > 0) r.boost -= dt;
+        s.obs.forEach(function (o) {
+          var key = "r" + k;
+          if (o[key] || r.x < o.x || r.x > o.x + o.w) return;
+          o[key] = true;
+          var chance = o.kind === "group" ? 0.75 : 0.35;
+          if (s.rand() < chance) r.stumble = o.kind === "group" ? 0.6 : 0.45;
+        });
+        s.bananas.forEach(function (b) {
+          var key = "r" + k;
+          if (b.lane === "low" && !b[key] && Math.abs(b.x - r.x) < 10) { b[key] = true; r.boost = BOOST_T; }
+        });
+      });
+      s.pops.forEach(function (q) { q.life -= dt; q.y -= 20 * dt; });
+      s.pops = s.pops.filter(function (q) { return q.life > 0; });
+
+      // finish
+      var leader = s.rivals.filter(function (r) { return r.x >= LENGTH; })[0];
+      if (s.wx >= LENGTH) {
+        if (leader) return { fail: leader.name + " war schneller und hat den Platz. Du stehst im Gang." };
+        return { win: true };
+      }
+      if (leader && s.rivals.every(function (r) { return r.x >= LENGTH; })) {
+        return { fail: "Beide waren schneller. Bleibt nur der Klappsitz im Vorraum." };
+      }
     },
-    hud: function (s, t) {
-      return "Wagen " + NUMBERS[s.target] + " · Abfahrt in " + Math.max(0, s.limit - t).toFixed(1) + " s";
+    draw: function (ctx, s, t) {
+      var boil = Math.floor(t * 6) * 61;
+      var cam = s.wx - PX;
+      K.paper(ctx, S, S, cam * 0.5);
+      // train in the background with car numbers counting down to 21
+      for (var c = 0; c < 9; c++) {
+        var cx = c * 300 - cam * 0.6;
+        if (cx > S + 10 || cx + 290 < -10) continue;
+        K.car(ctx, cx, 196, 290, 90, { seed: 7000 + c * 20 + boil, door: 220, doorW: 40, doorOpen: true,
+          label: String(29 - c), labelFill: 29 - c === 21 ? C.yellow : C.white });
+      }
+      // bridges (footbridges) with stairs at both ends
+      s.bridges.forEach(function (b, i) {
+        var x0 = b.x0 - cam, x1 = b.x1 - cam;
+        if (x1 < -20 || x0 > S + 20) return;
+        K.rect(ctx, x0, HIGH, x1 - x0, 12, { fill: "#EFEAE0", hatch: "rgba(139,133,122,0.35)", seed: 7100 + i + boil, width: 2.6 });
+        for (var rx = x0 + 10; rx < x1; rx += 24) K.line(ctx, rx, HIGH, rx, HIGH - 26, { seed: 7110 + Math.round(rx), width: 1.4, passes: 1, color: C.pencil });
+        K.line(ctx, x0, HIGH - 26, x1, HIGH - 26, { seed: 7120 + i, width: 1.8, color: C.pencil });
+        K.text(ctx, "Überführung", (x0 + x1) / 2, HIGH + 26, { size: 13, color: C.pencil });
+      });
+      // bananas
+      s.bananas.forEach(function (b) {
+        if (b.taken) return;
+        var bx = b.x - cam, by = (b.lane === "high" ? HIGH : LOW) - 8;
+        if (bx < -20 || bx > S + 20) return;
+        ctx.fillStyle = C.yellow;
+        ctx.beginPath(); ctx.arc(bx, by - 6, 11, 0.15 * Math.PI, 0.85 * Math.PI); ctx.arc(bx, by - 12, 9, 0.8 * Math.PI, 0.2 * Math.PI, true); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = C.ink; ctx.lineWidth = 1.8; ctx.stroke();
+      });
+      // obstacles
+      s.obs.forEach(function (o, k) {
+        var ox = o.x - cam;
+        if (ox < -90 || ox > S + 20) return;
+        if (o.kind === "case") K.suitcase(ctx, ox, LOW, o.w, o.h, [C.red, C.teal, C.purple][k % 3], 7200 + k + boil);
+        else if (o.kind === "pigeon") {
+          K.circle(ctx, ox + 11, LOW - 9, 11, 8, { fill: "#B8BEC4", seed: 7300 + k, width: 1.8 });
+          K.circle(ctx, ox + 20, LOW - 16, 5, 5, { fill: "#B8BEC4", seed: 7301 + k, width: 1.6 });
+        } else {
+          for (var m = 0; m < 3; m++) K.stickman(ctx, ox + 12 + m * 26, LOW, { pose: "stand", t: t, seed: 7400 + k * 5 + m + boil, look: { hat: m === 1 ? "cap" : null, hair: "short", hatColor: C.green } });
+          K.rect(ctx, ox + 30, LOW - 74, 28, 14, { fill: C.green, seed: 7450 + k, width: 1.4, overshoot: 0.5 });   // tour guide flag
+        }
+      });
+      // rivals
+      s.rivals.forEach(function (r, k) {
+        var rx = r.x - cam;
+        if (rx < -30 || rx > S + 30) return;
+        K.stickman(ctx, rx, LOW, { pose: r.stumble > 0 ? "fall" : "run", t: t + k, seed: 7500 + k * 13 + boil, look: r.look });
+        K.text(ctx, r.name, rx, LOW - 62, { size: 12, color: C.pencil });
+      });
+      U.drawPlayer(ctx, { x: PX, y: s.p.y, onGround: s.p.onGround, stumble: s.p.stumble }, t);
+      if (s.boost > 0) K.text(ctx, "»»", PX - 26, s.p.y - 24, { size: 22, color: C.yellow, bold: true });
+      K.ground(ctx, 0, S, LOW, cam, 7600);
+      // goal flag
+      var gx = LENGTH - cam;
+      if (gx < S + 20) { K.line(ctx, gx, LOW, gx, LOW - 90, { seed: 7700, width: 2.6 }); K.text(ctx, "Wagen 21", gx, LOW - 100, { size: 16, bold: true, color: C.red }); }
+      s.pops.forEach(function (q) { K.text(ctx, q.text, q.x - cam, q.y, { size: 15, color: C.red }); });
+      // mini progress bar
+      K.rect(ctx, 20, 18, 320, 8, { fill: C.white, seed: 7800, width: 1.4, overshoot: 0 });
+      s.rivals.forEach(function (r, k) { K.circle(ctx, 20 + 320 * Math.min(1, r.x / LENGTH), 22, 5, 5, { fill: k ? C.yellow : C.purple, seed: 7810 + k, width: 1.2 }); });
+      K.circle(ctx, 20 + 320 * Math.min(1, s.wx / LENGTH), 22, 6, 6, { fill: C.red, seed: 7820, width: 1.4 });
+    },
+    hud: function (s) {
+      var place = 1 + s.rivals.filter(function (r) { return r.x > s.wx; }).length;
+      return "Platz " + place + " von 3 · noch " + Math.max(0, Math.round((LENGTH - s.wx) / 10)) + " m";
     }
   });
 })();

@@ -11,8 +11,8 @@ Shared notes for this team and its AI agents. Agents: read this at the start of 
 - Full spec: the user's MVP prompt (stack adapted to workshop rules: plain HTML/JS, no build, canvas instead of Phaser, Supabase via `lib/`, tests via `node --test`).
 
 ## Decisions
-- Board (user decision): the SAME fixed board for everyone, always in the same order (`fields.BOARD_ORDER`), because some people only ride 2-4 times a year. 8 rows of 4, "Zug fährt" is a normal tile (5 pts). Bingo = full row only. Each row mixes easy/hard fields; last row = legend row. 3 blank tiles "Neue Durchsage" (players write an announcement they heard; the tile then shows their text). Board runs for a calendar year (`board.periodKey()`); claims store period + month and are matched by fieldId. No footer on the page.
-- Removed fields (user wish): Bauarbeiten, Oberleitungsstörung, Verzögerung im Betriebsablauf.
+- Board (user decision): the SAME fixed board for everyone, always in the same order (`fields.BOARD_ORDER`), because some people only ride 2-4 times a year. 7 rows of 4, "Zug fährt" is a normal tile (5 pts). Bingo = full row only. Each row mixes easy/hard fields; last row = legend row. 1 blank tile "Neue Durchsage" (player writes an announcement; the tile then shows the text). Board runs for a calendar year (`board.periodKey()`); claims store period + month and are matched by fieldId. No footer on the page.
+- Removed fields (user wish): Bauarbeiten, Oberleitungsstörung, Verzögerung im Betriebsablauf, Ganz neuer Grund, Unverständliche Durchsage, 2 of 3 blank tiles. Schienenersatzverkehr -> "Verspätung > 1 h". "Anschluss verpasst" = selfie photo. "Zug pünktlich" = 20 pts (field-level `points` override).
 - Season = calendar quarter.
 - EXIF is removed by re-drawing the photo on a canvas when compressing.
 - Public repo: no real colleague names, no secrets (Teams webhook only as Supabase secret).
@@ -34,10 +34,13 @@ Shared notes for this team and its AI agents. Agents: read this at the start of 
 - [x] 3 Mini-games (7 levels, canvas, sketch style). Difficulty tuned with "human" bots (reaction delay, aim noise, mistakes):
   - door ("Türstörung"): 4 doors normal/fake/stutter/double; only real doors beep+flash (tell); avg human ~87 %
   - suitcase ("Kurzfristiger Gleiswechsel"): cases (jump), towers (double jump), signs (stay down)
-  - platform ("Wagenreihung umgekehrt"): find your car, tap at its door; overshoot = turn around
-  - connection ("Anschluss verpasst"): platformer with stairs/gaps/people, train departs on a timer
+  - platform ("Wagenreihung umgekehrt"): race vs 2 rivals to car 21; bananas = turbo; tap upper half = climb onto footbridge (fewer people), lower half = jump/drop. Only 1st place wins.
+  - connection ("Warten auf Anschlussreisende"): station tour: platform 3 -> choice (Fahrstuhl slow/sometimes broken with visible sign, Treppe crowded, Rolltreppe fast/maybe standing still) -> underpass (pigeons, puddles, luggage cart, maybe Gleiswechsel announcement) -> choice -> sprint to the last door; 16.5 s.
   - clean ("Toilette defekt"): wipe dirt, shoo flies, stink meter; avg human ~100 %, lazy ~3 %
   - switch ("Stellwerksstörung"): coloured train + black symbol -> matching track; 7 trains, 3 mistakes allowed, one re-assignment
+  - bistro ("Bordbistro geschlossen"): Bistro-Rush, swipe dishes (MENU in level-bistro.js: on-board classics; current DB menu not readable online), avoid signs (3 lives), combos; 18 dishes in 15 s.
+  - aircon ("Klimaanlage kaputt"): drag 4 cooling-cycle parts to the slots with clues (+ joke part "Heizlüfter") before 35 °C.
+  - wordsearch ("Zug fährt ohne Halt durch"): 8x8 letter grid, 5 station names (across/down/diagonal), drag to select, find 4 in 20 s.
   - quiz ("Personal fehlt"): Bahn-Quiz, 4 random standalone questions per round from `js/quiz-data.js` (40 questions, estimate + multiple choice, explanation after each answer). 3 of 4 correct = field won. Best score = most correct.
   - staff ("Personal verteilen"): retired for now (user didn't get it); file `js/jump/level-staff.js` kept but not loaded.
   - Test "every mini-game can be reached through at least one field" guards the field mapping. ~3 games per monthly board on average.
@@ -57,7 +60,7 @@ Shared notes for this team and its AI agents. Agents: read this at the start of 
 - `js/queue.js` (sync queue, pure), `js/db.js` (Dexie tables), `js/photo.js` (compress, strips EXIF), `js/claims.js` (own claims), `js/sync.js` (sends queue when online; sender is plugged in in Phase 4)
 - `lib/dexie.min.js`: Dexie 4.0.8
 - `js/jump/sketch.js`: hand-drawn drawing helpers (wobbly lines, rects, circles, hatching, stick figure, suitcase, train car)
-- `js/jump/engine.js`: mini-game overlay, loop, input (tap with position), runner physics incl. double jump; scene 360x360
+- `js/jump/engine.js`: mini-game overlay, loop, input (tap with position + swipe/drag via `input`), runner physics incl. double jump; scene 360x360
 - `js/jump/level-*.js`: one file per level; new level: `BB.jump.register(id, def)` + add id to `MVP_LEVELS` in fields.js + script tag + sw.js
 - `tools/icon.html`: draws the app icon in sketch style (open with Live Server, save the images into `assets/`)
 - `tests/`: run `node --test tests/`
