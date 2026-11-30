@@ -1,6 +1,5 @@
 // Board logic: the fixed board (same for everyone, same order), row bingos, points.
-// Layout: index 0 = "Zug fährt" (wide start tile on top), then 7 rows of 4 fields.
-// A bingo is a full row of 4 (the start tile is not part of a row).
+// Layout: fields.BOARD_ORDER, 8 rows of 4 ("Zug fährt" is a normal tile). A bingo is a full row of 4.
 // The board runs for a whole year, because some people only ride a few times a year.
 // Pure functions, no DOM. Tested in tests/board.test.js.
 
@@ -14,9 +13,8 @@
   var COLS = 4;
   var BINGO_BONUS = 50;
 
-  // [ "zug-faehrt", ...28 fields in BOARD_ORDER ]
   function layout() {
-    return [fields.FREE.id].concat(fields.BOARD_ORDER);
+    return fields.BOARD_ORDER.slice();
   }
   var CELLS = layout().length;
 
@@ -35,10 +33,10 @@
     return d.getFullYear() + "-Q" + (Math.floor(d.getMonth() / 3) + 1);
   }
 
-  // Winning lines = the 7 rows (indices into the layout, start tile excluded)
+  // Winning lines = the rows (indices into the layout)
   var LINES = (function () {
     var lines = [];
-    for (var start = 1; start + COLS - 1 < CELLS; start += COLS) {
+    for (var start = 0; start + COLS - 1 < CELLS; start += COLS) {
       var row = [];
       for (var c = 0; c < COLS; c++) row.push(start + c);
       lines.push(row);

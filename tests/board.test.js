@@ -4,19 +4,19 @@ var assert = require("node:assert");
 var board = require("../js/board.js");
 var fields = require("../js/fields.js");
 
-test("board: 'Zug fährt' first, then every pool field exactly once, always the same order", function () {
+test("board: 'Zug fährt' and every pool field exactly once, always the same order", function () {
   var ids = board.layout();
-  assert.strictEqual(ids[0], fields.FREE.id);
+  assert.strictEqual(ids.filter(function (id) { return id === fields.FREE.id; }).length, 1);
   assert.strictEqual(ids.length, 1 + fields.POOL.length);
   assert.strictEqual(new Set(ids).size, ids.length, "duplicates on the board");
-  fields.POOL.forEach(function (f) { assert.ok(ids.indexOf(f.id) > 0, "missing on board: " + f.id); });
+  fields.POOL.forEach(function (f) { assert.ok(ids.indexOf(f.id) >= 0, "missing on board: " + f.id); });
   assert.deepStrictEqual(board.layout(), ids, "layout must never change between calls");
 });
 
-test("board has 7 full rows of 4", function () {
-  assert.strictEqual((board.CELLS - 1) % board.COLS, 0);
-  assert.strictEqual(board.LINES.length, 7);
-  board.LINES.forEach(function (l) { assert.strictEqual(l.length, 4); assert.ok(l.indexOf(0) < 0, "start tile is not part of a row"); });
+test("board has 8 full rows of 4, no half row", function () {
+  assert.strictEqual(board.CELLS % board.COLS, 0);
+  assert.strictEqual(board.LINES.length, 8);
+  board.LINES.forEach(function (l) { assert.strictEqual(l.length, 4); });
 });
 
 test("every row except the legend row has at most one rare/legendary field", function () {
@@ -38,34 +38,36 @@ function marks(indices) {
 }
 
 test("bingo = a full row; columns and partial rows don't count", function () {
-  assert.strictEqual(board.findBingos(marks([1, 2, 3, 4])).length, 1);
-  assert.strictEqual(board.findBingos(marks([25, 26, 27, 28])).length, 1);
-  assert.strictEqual(board.findBingos(marks([1, 5, 9, 13, 17, 21, 25])).length, 0, "a column is no bingo");
-  assert.strictEqual(board.findBingos(marks([0, 1, 2, 3])).length, 0);
-  assert.strictEqual(board.findBingos(marks([1, 2, 3, 4, 5, 6, 7, 8])).length, 2);
+  assert.strictEqual(board.findBingos(marks([0, 1, 2, 3])).length, 1);
+  assert.strictEqual(board.findBingos(marks([28, 29, 30, 31])).length, 1);
+  assert.strictEqual(board.findBingos(marks([0, 4, 8, 12, 16, 20, 24, 28])).length, 0, "a column is no bingo");
+  assert.strictEqual(board.findBingos(marks([1, 2, 3, 4])).length, 0);
+  assert.strictEqual(board.findBingos(marks([0, 1, 2, 3, 4, 5, 6, 7])).length, 2);
   var all = []; for (var i = 0; i < board.CELLS; i++) all.push(i);
-  assert.strictEqual(board.findBingos(marks(all)).length, 7);
+  assert.strictEqual(board.findBingos(marks(all)).length, 8);
 });
 
-test("score: only confirmed fields count, submitted are pending, start tile gives 5 points", function () {
+test("score: only confirmed fields count, submitted are pending, Zug fährt gives 5 points", function () {
   var ids = board.layout();
   var states = new Array(ids.length).fill("open");
   assert.strictEqual(board.score(ids, states).total, 0);
 
-  states[0] = "confirmed";
+  var z = ids.indexOf(fields.FREE.id);
+  states[z] = "confirmed";
   assert.strictEqual(board.score(ids, states).total, fields.FREE_POINTS);
+  states[z] = "open";
 
-  // confirm the first row
-  var expected = fields.FREE_POINTS;
-  [1, 2, 3].forEach(function (i) { states[i] = "confirmed"; expected += fields.pointsOf(fields.byId(ids[i])); });
-  states[4] = "submitted";
+  // confirm row 2 except its last tile, which is only submitted
+  var row = board.LINES[1], expected = 0;
+  row.slice(0, 3).forEach(function (i) { states[i] = "confirmed"; expected += fields.pointsOf(fields.byId(ids[i])); });
+  states[row[3]] = "submitted";
   var s1 = board.score(ids, states);
   assert.strictEqual(s1.bingos, 0);
   assert.strictEqual(s1.pendingBingos, 1);
-  assert.strictEqual(s1.pending, fields.pointsOf(fields.byId(ids[4])) + board.BINGO_BONUS);
+  assert.strictEqual(s1.pending, fields.pointsOf(fields.byId(ids[row[3]])) + board.BINGO_BONUS);
 
-  states[4] = "confirmed";
-  expected += fields.pointsOf(fields.byId(ids[4]));
+  states[row[3]] = "confirmed";
+  expected += fields.pointsOf(fields.byId(ids[row[3]]));
   var s2 = board.score(ids, states);
   assert.strictEqual(s2.bingos, 1);
   assert.strictEqual(s2.total, expected + board.BINGO_BONUS);
@@ -80,13 +82,13 @@ test("points per rarity and for the start tile", function () {
 });
 
 test("pool: unique ids; mini-game mapping", function () {
-  assert.strictEqual(fields.POOL.length, 28);
-  assert.strictEqual(new Set(fields.POOL.map(function (f) { return f.id; })).size, 28);
+  assert.strictEqual(fields.POOL.length, 31);
+  assert.strictEqual(new Set(fields.POOL.map(function (f) { return f.id; })).size, 31);
   assert.strictEqual(fields.mvpAction(fields.byId("baum")).type, "photo");
   assert.strictEqual(fields.mvpAction(fields.byId("tuerstoerung")).level, "door");
   assert.strictEqual(fields.mvpAction(fields.byId("toilette")).level, "clean");
   assert.strictEqual(fields.mvpAction(fields.byId("stellwerk")).level, "switch");
-  assert.strictEqual(fields.mvpAction(fields.byId("personal-fehlt")).level, "staff");
+  assert.strictEqual(fields.mvpAction(fields.byId("personal-fehlt")).level, "quiz");
   assert.strictEqual(fields.mvpAction(fields.FREE).type, "free");
 });
 

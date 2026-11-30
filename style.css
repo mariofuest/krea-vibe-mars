@@ -629,3 +629,14 @@ body.no-scroll { overflow: hidden; }
 .tile-wide .tile-foot { margin-left: auto; gap: 12px; }
 .tile-avatar { top: -14px; right: -10px; width: 24px; height: 24px; }
 @media (min-width: 480px) { .tile-avatar { width: 28px; height: 28px; } }
+
+/* Blank tiles: players add an announcement they heard */
+.tile-blank .tile-title {
+  font-size: 13px;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.tile-blank.tile-open .tile-title { color: var(--c-text-muted); font-size: 14px; }
+.tile-blank:not(.tile-open) .tile-title { font-style: italic; }

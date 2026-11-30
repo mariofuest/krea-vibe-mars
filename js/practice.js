@@ -19,7 +19,8 @@
     var def = BB.jump.level(run.level);
     if (def && def.scoreKey && run.score && run.score[def.scoreKey] != null) {
       var v = run.score[def.scoreKey];
-      if (b.score == null || v < b.score) b.score = v;
+      var better = def.scoreHigher ? v > b.score : v < b.score;
+      if (b.score == null || better) b.score = v;
     }
     all[run.level] = b;
     try { localStorage.setItem(KEY, JSON.stringify(all)); } catch (e) {}

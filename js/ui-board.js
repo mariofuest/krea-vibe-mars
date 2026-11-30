@@ -86,11 +86,18 @@
     ids.forEach(function (id, i) {
       var f = BB.fields.byId(id);
       var s = st[i];
-      var tile = el("button", "tile tile-" + s + (f.free ? " tile-free tile-wide" : "") + (inBingo[i] ? " in-bingo" : ""));
+      var tile = el("button", "tile tile-" + s + (f.free ? " tile-free" : "") + (f.blank ? " tile-blank" : "") + (inBingo[i] ? " in-bingo" : ""));
       tile.type = "button";
       tile.dataset.index = i;
 
-      tile.appendChild(el("span", "tile-title", f.title));
+      // blank tiles show the announcement the player wrote, or a big "+" while empty
+      var title = f.title;
+      if (f.blank && claimsByCell[i] && claimsByCell[i].text) {
+        var txt = claimsByCell[i].text;
+        title = "„" + (txt.length > 48 ? txt.slice(0, 46) + "…" : txt) + "“";
+      }
+      if (f.blank && s === "open") title = "+ " + title;
+      tile.appendChild(el("span", "tile-title", title));
       // bottom line: action (or state) on the left, points on the right
       var a = BB.fields.mvpAction(f);
       var foot = el("span", "tile-foot");

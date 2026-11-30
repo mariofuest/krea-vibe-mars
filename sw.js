@@ -2,7 +2,7 @@
 // Strategy: try the network briefly (so updates arrive), fall back to the cached copy.
 // When you add a new file to the app, add it to FILES and bump VERSION.
 
-var VERSION = "bb-v12";
+var VERSION = "bb-v13";
 var FILES = [
   "./",
   "index.html",
@@ -33,7 +33,8 @@ var FILES = [
   "js/jump/level-connection.js",
   "js/jump/level-clean.js",
   "js/jump/level-switch.js",
-  "js/jump/level-staff.js",
+  "js/quiz-data.js",
+  "js/jump/level-quiz.js",
   "js/avatars.js",
   "js/ui-profile.js",
   "js/practice.js",

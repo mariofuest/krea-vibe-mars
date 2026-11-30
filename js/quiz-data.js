@@ -1,0 +1,102 @@
+// Bahn-Quiz questions (for the field "Personal fehlt"). Each round draws 4 random questions,
+// so every question must make sense on its own.
+//   kind "schaetzen": estimate, options are numbers in ascending order (not shuffled)
+//   kind "wissen":    multiple choice, options are shuffled
+//   answer = index of the right option in `options`; explain = one sentence shown after answering.
+// Facts checked against de.wikipedia (November 2026) or well known; see GAME.md.
+
+(function (root, factory) {
+  var mod = factory();
+  if (typeof module === "object" && module.exports) module.exports = mod;
+  else { root.BB = root.BB || {}; root.BB.quizData = mod; }
+})(typeof self !== "undefined" ? self : this, function () {
+  function S(q, options, answer, explain) { return { kind: "schaetzen", q: q, options: options, answer: answer, explain: explain }; }
+  function W(q, options, answer, explain) { return { kind: "wissen", q: q, options: options, answer: answer, explain: explain }; }
+
+  return [
+    S("Wie lang ist der längste ICE (ICE 4 mit 13 Wagen)?", ["174 m", "274 m", "374 m", "474 m"], 2,
+      "Das ist länger als drei Fußballfelder hintereinander."),
+    S("Wie viele Sitzplätze hat der längste ICE (ICE 4 mit 13 Wagen)?", ["518", "718", "918", "1.118"], 2,
+      "Damit passen in einen einzigen Zug so viele Menschen wie in etwa fünf volle Mittelstrecken-Flugzeuge."),
+    S("Wie schnell fährt ein ICE 3 höchstens im normalen Betrieb?", ["250 km/h", "280 km/h", "300 km/h", "330 km/h"], 2,
+      "So schnell darf er zum Beispiel auf der Schnellfahrstrecke Köln–Frankfurt fahren."),
+    S("Wie schnell war die schnellste Fahrt eines ICE überhaupt?", ["357,0 km/h", "406,9 km/h", "452,3 km/h", "501,0 km/h"], 1,
+      "Der Rekord eines ICE-Testzugs von 1988 gilt bis heute; ein Testzug kam 2025 mit 405 km/h nur knapp heran."),
+    S("Wie lang ist das Schienennetz der DB in Deutschland?", ["13.400 km", "23.400 km", "33.400 km", "53.400 km"], 2,
+      "Aneinandergelegt würde das fast einmal um die ganze Erde reichen."),
+    S("Wie viele Bahnhöfe und Haltepunkte betreibt die DB in Deutschland?", ["1.400", "3.400", "5.400", "9.400"], 2,
+      "Vom großen Hauptbahnhof bis zum kleinen Haltepunkt mit einem einzigen Bahnsteig ist alles dabei."),
+    S("Wie viele Eisenbahnbrücken gibt es im deutschen DB-Netz?", ["5.800", "15.800", "25.800", "45.800"], 2,
+      "Im Schnitt kommt also etwa alle 1,3 Kilometer eine Brücke."),
+    S("Wie viele Weichen gibt es im deutschen DB-Netz?", ["14.400", "34.400", "64.400", "124.400"], 2,
+      "Jede davon muss regelmäßig gewartet und im Winter beheizt werden."),
+    S("Wie lang ist der längste Eisenbahntunnel Deutschlands (Landrückentunnel)?", ["5,8 km", "10,8 km", "15,8 km", "22,8 km"], 1,
+      "Er liegt an der Schnellfahrstrecke Hannover–Würzburg und wurde 1988 freigegeben."),
+    S("Wie lang ist der längste Eisenbahntunnel der Welt (Gotthard-Basistunnel)?", ["27 km", "42 km", "57 km", "72 km"], 2,
+      "Er führt in der Schweiz unter den Alpen hindurch."),
+    S("Wie breit ist die normale Spurweite zwischen den Schienen?", ["1.000 mm", "1.235 mm", "1.435 mm", "1.676 mm"], 2,
+      "Das krumme Maß stammt aus dem frühen englischen Eisenbahnbau und hat sich weltweit durchgesetzt."),
+    S("Welche Spannung hat die Oberleitung in Deutschland?", ["230 Volt", "3.000 Volt", "15.000 Volt", "50.000 Volt"], 2,
+      "Das ist etwa 65-mal so viel wie aus der Steckdose zu Hause."),
+    S("Mit welcher Frequenz fließt der Bahnstrom in Deutschland?", ["16,7 Hz", "25 Hz", "50 Hz", "60 Hz"], 0,
+      "Die frühen großen Bahnmotoren funkten bei 50 Hz zu stark, deshalb teilte man 1912 die 50 Hz einfach durch drei."),
+    S("Wie viel wiegt ein Meter Schiene?", ["20 kg", "40 kg", "60 kg", "90 kg"], 2,
+      "Deshalb heißt das gängige Schienenprofil auch „60 E“."),
+    S("Wie lang darf ein Güterzug in Deutschland normalerweise höchstens sein?", ["440 m", "590 m", "740 m", "1.000 m"], 2,
+      "Länger geht nicht, weil die Überholgleise sonst zu kurz wären."),
+    S("Wie weit vor dem Hauptsignal steht auf Hauptstrecken meist das Vorsignal?", ["200 m", "500 m", "1.000 m", "2.000 m"], 2,
+      "So bleibt dem Zug genug Bremsweg, falls das Hauptsignal „Halt“ zeigt."),
+    S("Wie lang ist der Bremsweg eines Hochgeschwindigkeitszugs bei rund 300 km/h?", ["unter 500 m", "rund 1 km", "2 bis über 5 km", "rund 10 km"], 2,
+      "Züge bremsen viel sanfter als Autos, weil Stahl auf Stahl wenig Haftung bietet."),
+    S("Wie viel Prozent der Fernzüge waren 2025 pünktlich?", ["40,1 %", "50,1 %", "60,1 %", "70,1 %"], 2,
+      "2020 waren es noch 82 %; seitdem ist der Wert gesunken, vor allem wegen vieler Baustellen im Netz."),
+    S("Bis zu wie vielen Minuten Verspätung gilt ein Zug in der Statistik noch als pünktlich?", ["unter 1 Minute", "unter 3 Minuten", "unter 6 Minuten", "unter 10 Minuten"], 2,
+      "Ausgefallene Züge zählen in der Pünktlichkeits-Statistik übrigens gar nicht mit."),
+    S("Wie viele Menschen arbeiten weltweit für die DB?", ["85.000", "135.000", "235.000", "435.000"], 2,
+      "Damit gehört die DB zu den größten Arbeitgebern Deutschlands."),
+    S("Wie viele 9-Euro-Tickets wurden im Sommer 2022 verkauft?", ["12 Mio.", "32 Mio.", "52 Mio.", "92 Mio."], 2,
+      "Das Ticket war der Vorläufer des Deutschlandtickets."),
+    S("Wie viele Reisende nutzten 2025 den DB-Fernverkehr?", ["36 Mio.", "86 Mio.", "136 Mio.", "236 Mio."], 2,
+      "Das sind im Schnitt über 370.000 Fahrgäste pro Tag."),
+    S("Wie hoch ist die höchste Eisenbahnbrücke Deutschlands (Müngstener Brücke)?", ["57 m", "82 m", "107 m", "142 m"], 2,
+      "Die Stahlbrücke zwischen Solingen und Remscheid steht schon seit 1897."),
+    S("Wie steil ist die steilste Stelle der Schnellfahrstrecke Köln–Frankfurt?", ["4 Promille", "12,5 Promille", "25 Promille", "40 Promille"], 3,
+      "40 Promille sind 4 % Steigung; das schaffen nur Züge, deren Antrieb über den ganzen Zug verteilt ist, wie der ICE 3."),
+    S("Wie viele ICE-Züge hat die DB ungefähr?", ["100", "250", "400", "800"], 2,
+      "Sie reicht vom ICE 1 aus dem Jahr 1991 bis zum neuen ICE 3neo."),
+    W("Welcher Bahnhof ist der meistgenutzte in Deutschland?", ["Hamburg Hbf", "Frankfurt (Main) Hbf", "München Hbf", "Köln Hbf"], 0,
+      "Er ist das Nadelöhr für fast alle Züge Richtung Skandinavien und Norddeutschland."),
+    W("Wo fuhr die erste Eisenbahn Deutschlands?", ["zwischen Nürnberg und Fürth", "zwischen Berlin und Potsdam", "zwischen Leipzig und Dresden", "zwischen Köln und Bonn"], 0,
+      "Die Strecke war nur rund 6 Kilometer lang."),
+    W("In welchem Jahr fuhr die erste Eisenbahn in Deutschland?", ["1815", "1835", "1855", "1871"], 1,
+      "Damals staunten die Leute noch über rund 30 km/h."),
+    W("Wie hieß die erste Lokomotive, die in Deutschland fuhr?", ["Adler", "Falke", "Rakete", "Saxonia"], 0,
+      "Sie wurde in England gebaut und samt Lokführer importiert."),
+    W("In welchem Jahr startete der ICE im Linienbetrieb?", ["1985", "1991", "1998", "2002"], 1,
+      "Der erste planmäßige ICE fuhr am 2. Juni 1991 um 5:53 Uhr in Hamburg-Altona los."),
+    W("Seit wann gibt es die BahnCard?", ["1972", "1992", "2002", "2012"], 1,
+      "Heute ist sie eine der bekanntesten Rabattkarten Deutschlands."),
+    W("Welcher ist der flächenmäßig größte Kopfbahnhof Europas?", ["Leipzig Hbf", "Frankfurt (Main) Hbf", "München Hbf", "Stuttgart Hbf"], 0,
+      "In einem Kopfbahnhof enden alle Gleise, die Züge fahren in die Richtung zurück, aus der sie kamen."),
+    W("Seit wann fährt die Wuppertaler Schwebebahn?", ["1871", "1901", "1931", "1961"], 1,
+      "Sie hängt unter ihrer Schiene und schwebt größtenteils über dem Fluss Wupper."),
+    W("Welchen dieser kurzen Bahnhofsnamen gibt es wirklich in Deutschland?", ["Aha", "Oho", "Hä", "Nanu"], 0,
+      "Der Bahnhof Aha liegt an der Dreiseenbahn im Schwarzwald, direkt am Schluchsee."),
+    W("Ab wie viel Minuten Verspätung gibt es 25 % des Fahrpreises zurück?", ["30 Minuten", "60 Minuten", "90 Minuten", "120 Minuten"], 1,
+      "Ab 120 Minuten sind es sogar 50 %."),
+    W("Ab wie viel erwarteter Verspätung darfst du mit einem Sparpreis-Ticket einen anderen Zug nehmen?", ["5 Minuten", "20 Minuten", "45 Minuten", "60 Minuten"], 1,
+      "Dann ist die Zugbindung aufgehoben."),
+    W("Was kostete das Deutschlandticket zum Start im Mai 2023?", ["29 €", "49 €", "69 €", "99 €"], 1,
+      "Inzwischen ist der Preis gestiegen."),
+    W("Wo liegt der höchstgelegene Bahnhof Deutschlands?", ["Zugspitzplatt", "Brocken", "Feldberg", "Fichtelberg"], 0,
+      "Auf 2.588 m Höhe fährt die Bayerische Zugspitzbahn hinauf, eine Zahnradbahn."),
+    W("In welchem Jahr wurde der Berliner Hauptbahnhof eröffnet?", ["1996", "2002", "2006", "2010"], 2,
+      "Pünktlich zur Fußball-WM im eigenen Land."),
+    W("Warum fließt der Bahnstrom mit einer anderen Frequenz als der Strom im Haushalt?", [
+      "Frühe Bahnmotoren funkten bei 50 Hz zu stark",
+      "Strom mit 16,7 Hz ist billiger",
+      "Damit Handys im Zug nicht gestört werden",
+      "Damit die Schienen nicht rosten"], 0,
+      "Deshalb betreibt die Bahn eigene Kraftwerke und Umformer für ihr eigenes Stromnetz.")
+  ];
+});

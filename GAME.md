@@ -11,7 +11,7 @@ Shared notes for this team and its AI agents. Agents: read this at the start of 
 - Full spec: the user's MVP prompt (stack adapted to workshop rules: plain HTML/JS, no build, canvas instead of Phaser, Supabase via `lib/`, tests via `node --test`).
 
 ## Decisions
-- Board (user decision): the SAME fixed board for everyone, always in the same order (`fields.BOARD_ORDER`), because some people only ride 2-4 times a year. "Zug fährt" = wide start tile on top (5 pts, not part of a row), then 7 rows of 4. Bingo = full row only. Each row mixes easy/hard fields; last row = legend row. Board runs for a calendar year (`board.periodKey()`); claims store period + month and are matched by fieldId.
+- Board (user decision): the SAME fixed board for everyone, always in the same order (`fields.BOARD_ORDER`), because some people only ride 2-4 times a year. 8 rows of 4, "Zug fährt" is a normal tile (5 pts). Bingo = full row only. Each row mixes easy/hard fields; last row = legend row. 3 blank tiles "Neue Durchsage" (players write an announcement they heard; the tile then shows their text). Board runs for a calendar year (`board.periodKey()`); claims store period + month and are matched by fieldId. No footer on the page.
 - Removed fields (user wish): Bauarbeiten, Oberleitungsstörung, Verzögerung im Betriebsablauf.
 - Season = calendar quarter.
 - EXIF is removed by re-drawing the photo on a canvas when compressing.
@@ -38,7 +38,8 @@ Shared notes for this team and its AI agents. Agents: read this at the start of 
   - connection ("Anschluss verpasst"): platformer with stairs/gaps/people, train departs on a timer
   - clean ("Toilette defekt"): wipe dirt, shoo flies, stink meter; avg human ~100 %, lazy ~3 %
   - switch ("Stellwerksstörung"): coloured train + black symbol -> matching track; 7 trains, 3 mistakes allowed, one re-assignment
-  - staff ("Personal fehlt"), v2: tap a person, then a train (= 1 order). 3 trains leave at 10/15/20 s, each needs Lok+Zub. 8 staff: punctuality 90/70/50/30 % (pie) + walking distance (footprints). Dice on dispatch: on time or 4 s late. Preview per train while a person is selected: sicher / x % / zu spät. One person goes off shift. Fast-forward when all secured. Score = orders (6 = 3 stars). Bots: thinker 96 %, random 13 %.
+  - quiz ("Personal fehlt"): Bahn-Quiz, 4 random standalone questions per round from `js/quiz-data.js` (40 questions, estimate + multiple choice, explanation after each answer). 3 of 4 correct = field won. Best score = most correct.
+  - staff ("Personal verteilen"): retired for now (user didn't get it); file `js/jump/level-staff.js` kept but not loaded.
   - Test "every mini-game can be reached through at least one field" guards the field mapping. ~3 games per monthly board on average.
 - [ ] 4 Supabase: schema + RLS, magic link, "Ich steige ein", sync, Funkloch-Bonus
 - [ ] 5 Stellwerk: confirm/fake, comfort reactions, tips
@@ -52,7 +53,7 @@ Shared notes for this team and its AI agents. Agents: read this at the start of 
 - `js/rng.js`, `js/fields.js` (pool), `js/board.js` (draw, bingo, score), `js/scoring.js` (comfort, dead-zone bonus): pure logic, usable in Node
 - `js/profile.js`: name, character, board seed (localStorage); `js/avatars.js`: the 6 characters + portrait rendering; `js/ui-profile.js`: welcome/profile dialog
 - `js/ui-board.js`: board screen + field sheet + bingo celebration
-- `js/practice.js`: "Übungsplatz" below the board (all mini-games, local best times in localStorage `bb-best`)
+- `js/practice.js`: "Lokschuppen" below the board (all mini-games, local best scores in localStorage `bb-best`; `scoreKey`/`scoreHigher` on a level for score-based bests)
 - `js/queue.js` (sync queue, pure), `js/db.js` (Dexie tables), `js/photo.js` (compress, strips EXIF), `js/claims.js` (own claims), `js/sync.js` (sends queue when online; sender is plugged in in Phase 4)
 - `lib/dexie.min.js`: Dexie 4.0.8
 - `js/jump/sketch.js`: hand-drawn drawing helpers (wobbly lines, rects, circles, hatching, stick figure, suitcase, train car)
@@ -66,6 +67,6 @@ Shared notes for this team and its AI agents. Agents: read this at the start of 
 - `game.json`: title and description for the workshop gallery
 
 ## Open points
-- "Personal fehlt": the staff game does not work for the user. Plan: replace it with a Bahn quiz (4 random standalone questions per round, estimate + multiple choice, one explanation sentence after each answer). 40-question draft is being reviewed with the user; facts checked against de.wikipedia (Nov 2026).
+- Quiz facts: checked against de.wikipedia (Nov 2026); 2025 punctuality 60.1 % given by the user. "Aha" question replaces "shortest station name" (Au is officially "Au (Sieg)").
 - Supabase account and Teams webhook permission unknown → build Teams posts so they can be switched on later.
 - Node installed (v26) at `C:\Program Files\nodejs` (may not be on PATH in already-open terminals).

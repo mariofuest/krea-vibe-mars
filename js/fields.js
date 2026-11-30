@@ -25,7 +25,7 @@
     connection: "Anschlusszug-Sprint",
     clean:      "Toilette putzen",
     switch:     "Weichen stellen",
-    staff:      "Personal verteilen"
+    quiz:       "Bahn-Quiz"
   };
 
   function photo(prompt) { return { type: "photo", prompt: prompt }; }
@@ -33,6 +33,11 @@
   function jump(level, name) { return { type: "jump", level: level, prompt: name }; }
 
   var C = "Verspätungsgrund", Z = "Zug-Zustand", L = "Legendär";
+  // blank tiles: players write down an announcement they heard that is not on the board yet
+  function blank(n) {
+    return { id: "eigene-durchsage-" + n, title: "Neue Durchsage", category: "Eigene Durchsage", rarity: "medium", blank: true,
+      action: creative("Welche Durchsage hast du gehört, die es hier noch nicht gibt? Schreib sie auf.") };
+  }
 
   var POOL = [
     { id: "bereitstellung",   title: "Verspätete Bereit\u00ADstellung",       category: C, rarity: "common", action: photo("Foto der Anzeigetafel") },
@@ -43,7 +48,8 @@
     { id: "stellwerk",        title: "Stellwerks\u00ADstörung",               category: C, rarity: "medium", action: jump("switch", "Weichen stellen") },
     { id: "reparatur",        title: "Reparatur am Zug",                category: C, rarity: "medium", action: jump("tools", "Werkzeug einsammeln") },
     { id: "neuer-grund",      title: "Ganz neuer Grund",                category: C, rarity: "medium", action: creative("Erfinde einen neuen Verspätungsgrund, den es so noch nie gab. Je kreativer, desto besser!") },
-    { id: "personal-fehlt",   title: "Personal fehlt",                  category: C, rarity: "medium", action: jump("staff", "Personal verteilen") },
+    blank(1), blank(2), blank(3),
+    { id: "personal-fehlt",   title: "Personal fehlt",                  category: C, rarity: "medium", action: jump("quiz", "Bahn-Quiz") },
     { id: "tiere",            title: "Tiere im Gleis",                  category: C, rarity: "rare",   action: creative("Beschreib das Tier, als würdest du es zeichnen.") },
     { id: "baum",             title: "Baum auf der Strecke",            category: C, rarity: "rare",   action: jump("branches", "Äste überspringen") },
     { id: "tuerstoerung",     title: "Tür\u00ADstörung",                      category: Z, rarity: "common", action: jump("door", MVP_LEVELS.door) },
@@ -66,15 +72,16 @@
   ];
 
   // The board: the same for everyone, always in this order (some people only ride 2-4 times a year).
-  // 7 rows of 4. Every row mixes easy and harder fields and photo / text / game actions;
-  // the last row is the "legend row" with both legendary fields.
+  // 8 rows of 4, "Zug fährt" is a normal tile. Every row mixes easy and harder fields and
+  // photo / text / game actions; the last row is the "legend row" with both legendary fields.
   var BOARD_ORDER = [
-    "bistro",          "tuerstoerung",      "klima",            "endet-hier",
-    "steckdose",       "anschlussreisende", "wagenreihung",     "sev",
-    "toilette",        "reservierung",      "durchsage-unklar", "tiere",
-    "bereitstellung",  "gleiswechsel",      "wagen-fehlt",      "durchsage-kreativ",
-    "vorherige-fahrt", "stellwerk",         "neuer-grund",      "baum",
-    "vorausfahrend",   "personal-fehlt",    "signalstoerung",   "ohne-halt",
+    "zug-faehrt",      "bistro",            "tuerstoerung",     "klima",
+    "steckdose",       "anschlussreisende", "wagenreihung",     "endet-hier",
+    "eigene-durchsage-1", "reservierung",      "durchsage-unklar", "sev",
+    "toilette",        "gleiswechsel",      "wagen-fehlt",      "tiere",
+    "bereitstellung",  "stellwerk",         "neuer-grund",      "durchsage-kreativ",
+    "eigene-durchsage-2", "personal-fehlt", "eigene-durchsage-3", "baum",
+    "vorherige-fahrt", "vorausfahrend",     "signalstoerung",   "ohne-halt",
     "reparatur",       "anschluss-weg",     "puenktlich",       "zu-frueh"
   ];
 
