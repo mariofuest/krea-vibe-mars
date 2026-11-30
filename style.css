@@ -228,8 +228,8 @@ main {
   position: relative;
   min-width: 0;
   width: 100%;
-  min-height: 92px;
-  aspect-ratio: 1 / 1.12;
+  min-height: 80px;
+  aspect-ratio: 1 / 0.92;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -603,3 +603,29 @@ body.no-scroll { overflow: hidden; }
   .net { font-size: 13px; padding: 2px 8px; min-height: 30px; max-width: 42vw; overflow: hidden; }
   .me, .me img { width: 38px; height: 38px; }
 }
+
+/* "Zug fährt": wide start tile across the whole first row */
+.tile.tile-wide {
+  grid-column: 1 / -1;
+  aspect-ratio: auto;
+  min-height: 58px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 8px 14px;
+  rotate: -0.4deg;
+}
+.tile-wide .tile-top { order: 3; margin-left: auto; min-height: 0; }
+.tile-wide .tile-title { font-size: 20px; font-family: var(--font-title); font-weight: 700; }
+.tile-wide .tile-bottom { order: 2; }
+.tile-wide.tile-confirmed::before { left: -8px; top: -14px; }
+
+/* Tile layout v2: title on top, action + points in one line at the bottom (more room for long names) */
+.tile { justify-content: space-between; padding-top: 7px; }
+.tile-foot { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.tile-foot .tile-points { flex: none; }
+.tile-avatar { top: -9px; right: -7px; bottom: auto; }
+.tile-wide .tile-foot { margin-left: auto; gap: 12px; }
+.tile-avatar { top: -14px; right: -10px; width: 24px; height: 24px; }
+@media (min-width: 480px) { .tile-avatar { width: 28px; height: 28px; } }

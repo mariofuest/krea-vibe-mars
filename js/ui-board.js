@@ -2,12 +2,11 @@
 
 (function () {
   var BB = window.BB;
-  var MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
   var ACTION_LABEL = { photo: "Foto", creative: "Text", jump: "Spiel", free: "Antippen" };
   var STATE_LABEL = { open: "offen", submitted: "eingereicht", confirmed: "bestätigt" };
   var TEXT_MAX = 280;
 
-  var ids, month;
+  var ids, period;
   var claimsByCell = {};
   var openUrls = [];
   var lastBingos = null;   // to notice a new bingo
@@ -45,22 +44,26 @@
   }
   function states() {
     var s = [];
-    for (var i = 0; i < 16; i++) s.push(stateOf(i));
+    for (var i = 0; i < ids.length; i++) s.push(stateOf(i));
     return s;
   }
 
   function reload() {
-    return BB.claims.forMonth(month).then(function (list) {
+    return BB.claims.forPeriod(period).then(function (list) {
+      // claims belong to a field (not a tile position), so they survive layout changes
       claimsByCell = {};
-      list.forEach(function (c) { if (ids[c.cell] === c.fieldId) claimsByCell[c.cell] = c; });
+      list.sort(function (a, b) { return a.createdAt - b.createdAt; }).forEach(function (c) {
+        var i = ids.indexOf(c.fieldId);
+        if (i >= 0) claimsByCell[i] = c;
+      });
       render();
     });
   }
 
   function renderHeader(score, st) {
     var d = new Date();
-    document.getElementById("disp-month").textContent = MONTHS[d.getMonth()].slice(0, 3);
-    document.getElementById("disp-title").textContent = "Dein " + MONTHS[d.getMonth()];
+    document.getElementById("disp-month").textContent = period;
+    document.getElementById("disp-title").textContent = "Dein Bahn-Jahr " + period;
     var done = st.filter(function (s) { return s === "confirmed"; }).length;
     document.getElementById("disp-sub").textContent =
       done + (done === 1 ? " Feld" : " Felder") + " · " + score.bingos + (score.bingos === 1 ? " Bingo" : " Bingos");
@@ -83,16 +86,17 @@
     ids.forEach(function (id, i) {
       var f = BB.fields.byId(id);
       var s = st[i];
-      var tile = el("button", "tile tile-" + s + (f.free ? " tile-free" : "") + (inBingo[i] ? " in-bingo" : ""));
+      var tile = el("button", "tile tile-" + s + (f.free ? " tile-free tile-wide" : "") + (inBingo[i] ? " in-bingo" : ""));
       tile.type = "button";
       tile.dataset.index = i;
 
-      var top = el("span", "tile-top");
-      top.appendChild(el("span", "tile-points", BB.fields.pointsOf(f)));
-      tile.appendChild(top);
       tile.appendChild(el("span", "tile-title", f.title));
+      // bottom line: action (or state) on the left, points on the right
       var a = BB.fields.mvpAction(f);
-      tile.appendChild(el("span", "tile-bottom", s === "open" ? ACTION_LABEL[a.type] : STATE_LABEL[s]));
+      var foot = el("span", "tile-foot");
+      foot.appendChild(el("span", "tile-bottom", s === "open" ? ACTION_LABEL[a.type] : STATE_LABEL[s]));
+      foot.appendChild(el("span", "tile-points", BB.fields.pointsOf(f)));
+      tile.appendChild(foot);
       // your character sticker on claimed tiles
       if (s !== "open" && avatarUrl) {
         var av = el("img", "tile-avatar");
@@ -135,7 +139,8 @@
 
   function submit(i, data) {
     var before = BB.board.score(ids, states());
-    data.month = month;
+    data.period = period;
+    data.month = BB.board.monthKey();
     data.fieldId = ids[i];
     data.cell = i;
     return BB.claims.submit(data).then(function () { return afterSubmit(i, before); }, function (err) {
@@ -288,9 +293,8 @@
   }
 
   function init() {
-    var profile = BB.profile.load();
-    month = BB.board.monthKey();
-    ids = BB.board.generateBoard(profile.boardSeed, month);
+    period = BB.board.periodKey();
+    ids = BB.board.layout();
 
     document.getElementById("board").addEventListener("click", function (e) {
       var tile = e.target.closest(".tile");
@@ -301,9 +305,6 @@
     document.getElementById("sheet-close").addEventListener("click", closeSheet);
     dlg.addEventListener("click", function (e) { if (e.target === dlg) closeSheet(); });
     dlg.addEventListener("close", releaseUrls);
-
-    // clean up the old Phase 1 demo states
-    try { localStorage.removeItem("bb-demo-states-" + month); } catch (e) {}
 
     render();
     return reload();

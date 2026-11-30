@@ -11,8 +11,8 @@ Shared notes for this team and its AI agents. Agents: read this at the start of 
 - Full spec: the user's MVP prompt (stack adapted to workshop rules: plain HTML/JS, no build, canvas instead of Phaser, Supabase via `lib/`, tests via `node --test`).
 
 ## Decisions
-- Free field "Zug fährt" sits on a random one of the 4 inner tiles.
-- Board is generated deterministically from person + month (same on every device, no server needed).
+- Board (user decision): the SAME fixed board for everyone, always in the same order (`fields.BOARD_ORDER`), because some people only ride 2-4 times a year. "Zug fährt" = wide start tile on top (5 pts, not part of a row), then 7 rows of 4. Bingo = full row only. Each row mixes easy/hard fields; last row = legend row. Board runs for a calendar year (`board.periodKey()`); claims store period + month and are matched by fieldId.
+- Removed fields (user wish): Bauarbeiten, Oberleitungsstörung, Verzögerung im Betriebsablauf.
 - Season = calendar quarter.
 - EXIF is removed by re-drawing the photo on a canvas when compressing.
 - Public repo: no real colleague names, no secrets (Teams webhook only as Supabase secret).
@@ -66,5 +66,6 @@ Shared notes for this team and its AI agents. Agents: read this at the start of 
 - `game.json`: title and description for the workshop gallery
 
 ## Open points
+- "Personal fehlt": the staff game does not work for the user. Plan: replace it with a Bahn quiz (4 random standalone questions per round, estimate + multiple choice, one explanation sentence after each answer). 40-question draft is being reviewed with the user; facts checked against de.wikipedia (Nov 2026).
 - Supabase account and Teams webhook permission unknown → build Teams posts so they can be switched on later.
 - Node installed (v26) at `C:\Program Files\nodejs` (may not be on PATH in already-open terminals).

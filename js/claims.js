@@ -10,10 +10,11 @@
     return "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
   }
 
-  // data: { month, fieldId, cell, type, text?, photoBlob?, run? }
+  // data: { period, month, fieldId, cell, type, text?, photoBlob?, run? }
   function submit(data) {
     var claim = {
       id: newId(),
+      period: data.period,
       month: data.month,
       fieldId: data.fieldId,
       cell: data.cell,
@@ -41,8 +42,9 @@
     });
   }
 
-  function forMonth(month) {
-    return db.claims.where("month").equals(month).toArray();
+  // all own claims of a board period (a year)
+  function forPeriod(period) {
+    return db.claims.where("period").equals(period).toArray();
   }
 
   // Only possible while it hasn't been synced yet
@@ -65,6 +67,6 @@
     return db.claims.update(claim.id, { confirmed: true });
   }
 
-  BB.claims = { submit: submit, forMonth: forMonth, withdraw: withdraw, photoUrl: photoUrl,
+  BB.claims = { submit: submit, forPeriod: forPeriod, withdraw: withdraw, photoUrl: photoUrl,
     simulateConfirm: simulateConfirm, queue: queue };
 })();

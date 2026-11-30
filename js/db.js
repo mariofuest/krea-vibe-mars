@@ -12,6 +12,16 @@
     photos: "id",
     queue: "id, queuedAt"
   });
+  // v2: the board runs per year ("period"); older claims get their year from the month
+  db.version(2).stores({
+    claims: "id, month, period, fieldId",
+    photos: "id",
+    queue: "id, queuedAt"
+  }).upgrade(function (tx) {
+    return tx.table("claims").toCollection().modify(function (c) {
+      if (!c.period && c.month) c.period = String(c.month).slice(0, 4);
+    });
+  });
 
   // Ask the browser not to clear our data when space runs low (important on iOS)
   if (navigator.storage && navigator.storage.persist) {

@@ -35,16 +35,13 @@
   var C = "Verspätungsgrund", Z = "Zug-Zustand", L = "Legendär";
 
   var POOL = [
-    { id: "betriebsablauf",   title: "Verzögerung im Betriebs\u00ADablauf",   category: C, rarity: "common", action: photo("Foto der Anzeigetafel") },
     { id: "bereitstellung",   title: "Verspätete Bereit\u00ADstellung",       category: C, rarity: "common", action: photo("Foto der Anzeigetafel") },
     { id: "vorherige-fahrt",  title: "Verspätung aus vorheriger Fahrt", category: C, rarity: "common", action: photo("Foto der Anzeigetafel") },
     { id: "vorausfahrend",    title: "Voraus\u00ADfahrender Zug",             category: C, rarity: "common", action: jump("overtake", "Überholen") },
     { id: "anschlussreisende",title: "Warten auf Anschluss\u00ADreisende",    category: C, rarity: "common", action: creative("Wer kommt da wohl?") },
-    { id: "bauarbeiten",      title: "Bau\u00ADarbeiten",                     category: C, rarity: "common", action: photo("Foto der Baustelle") },
     { id: "signalstoerung",   title: "Signal\u00ADstörung",                   category: C, rarity: "medium", action: jump("signal", "Ampel-Timing") },
     { id: "stellwerk",        title: "Stellwerks\u00ADstörung",               category: C, rarity: "medium", action: jump("switch", "Weichen stellen") },
     { id: "reparatur",        title: "Reparatur am Zug",                category: C, rarity: "medium", action: jump("tools", "Werkzeug einsammeln") },
-    { id: "oberleitung",      title: "Oberleitungs\u00ADstörung",             category: C, rarity: "medium", action: jump("sparks", "Funken ausweichen") },
     { id: "neuer-grund",      title: "Ganz neuer Grund",                category: C, rarity: "medium", action: creative("Erfinde einen neuen Verspätungsgrund, den es so noch nie gab. Je kreativer, desto besser!") },
     { id: "personal-fehlt",   title: "Personal fehlt",                  category: C, rarity: "medium", action: jump("staff", "Personal verteilen") },
     { id: "tiere",            title: "Tiere im Gleis",                  category: C, rarity: "rare",   action: creative("Beschreib das Tier, als würdest du es zeichnen.") },
@@ -66,6 +63,19 @@
     { id: "durchsage-kreativ",title: "Kreative Durch\u00ADsage vom Personal", category: L, rarity: "rare",   action: creative("Erzähl die Durchsage nach.") },
     { id: "puenktlich",       title: "Zug pünktlich",                   category: L, rarity: "legendary", action: photo("Foto der Anzeigetafel") },
     { id: "zu-frueh",         title: "Zug zu früh",                     category: L, rarity: "legendary", action: photo("Foto der Anzeigetafel, am besten mit Uhr") }
+  ];
+
+  // The board: the same for everyone, always in this order (some people only ride 2-4 times a year).
+  // 7 rows of 4. Every row mixes easy and harder fields and photo / text / game actions;
+  // the last row is the "legend row" with both legendary fields.
+  var BOARD_ORDER = [
+    "bistro",          "tuerstoerung",      "klima",            "endet-hier",
+    "steckdose",       "anschlussreisende", "wagenreihung",     "sev",
+    "toilette",        "reservierung",      "durchsage-unklar", "tiere",
+    "bereitstellung",  "gleiswechsel",      "wagen-fehlt",      "durchsage-kreativ",
+    "vorherige-fahrt", "stellwerk",         "neuer-grund",      "baum",
+    "vorausfahrend",   "personal-fehlt",    "signalstoerung",   "ohne-halt",
+    "reparatur",       "anschluss-weg",     "puenktlich",       "zu-frueh"
   ];
 
   // Free field: no proof needed, but the player taps it actively ("Ich bin drin"),
@@ -96,6 +106,6 @@
     return null;
   }
 
-  return { RARITY: RARITY, POOL: POOL, FREE: FREE, FREE_POINTS: FREE_POINTS, MVP_LEVELS: MVP_LEVELS,
+  return { RARITY: RARITY, POOL: POOL, BOARD_ORDER: BOARD_ORDER, FREE: FREE, FREE_POINTS: FREE_POINTS, MVP_LEVELS: MVP_LEVELS,
     mvpAction: mvpAction, byId: byId, plainTitle: plainTitle, pointsOf: pointsOf };
 });
