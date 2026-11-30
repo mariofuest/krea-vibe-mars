@@ -37,7 +37,7 @@ Shared notes for this team and its AI agents. Agents: read this at the start of 
   - platform ("Wagenreihung umgekehrt"): race vs 2 rivals to car 21; bananas = turbo; tap upper half = climb onto footbridge (fewer people), lower half = jump/drop. Only 1st place wins.
   - connection ("Warten auf Anschlussreisende"): station tour: platform 3 -> choice (Fahrstuhl slow/sometimes broken with visible sign, Treppe crowded, Rolltreppe fast/maybe standing still) -> underpass (pigeons, puddles, luggage cart, maybe Gleiswechsel announcement) -> choice -> sprint to the last door; 16.5 s.
   - clean ("Toilette defekt"): wipe dirt, shoo flies, stink meter; avg human ~100 %, lazy ~3 %
-  - switch ("Stellwerksstörung"): coloured train + black symbol -> matching track; 7 trains, 3 mistakes allowed, one re-assignment
+  - switch ("Stellwerksstörung"), v3: track network with 3 tappable switches and 4 coloured stations (genre: route trains to matching stations); several trains at once, faster over time; 7 home to win, 3 mistakes allowed; stars for no mistakes. Bots: planner 98 %, average 85 %, late reaction 43 %.
   - bistro ("Bordbistro geschlossen"): Bistro-Rush, swipe dishes (MENU in level-bistro.js: on-board classics; current DB menu not readable online), avoid signs (3 lives), combos; 18 dishes in 15 s.
   - aircon ("Klimaanlage kaputt"): drag 4 cooling-cycle parts to the slots with clues (+ joke part "Heizlüfter") before 35 °C.
   - wordsearch ("Zug fährt ohne Halt durch"): 8x8 letter grid, 5 station names (across/down/diagonal), drag to select, find 4 in 20 s.
