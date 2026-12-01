@@ -2,7 +2,7 @@
 // Strategy: try the network briefly (so updates arrive), fall back to the cached copy.
 // When you add a new file to the app, add it to FILES and bump VERSION.
 
-var VERSION = "bb-v17";
+var VERSION = "bb-v18";
 var FILES = [
   "./",
   "index.html",

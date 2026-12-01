@@ -22,9 +22,21 @@
     b.addEventListener("click", fn);
     return b;
   }
+  // turn Supabase error messages into something understandable
+  function explain(e) {
+    var msg = String((e && (e.message || e.error_description || e.code)) || e || "");
+    var wait = /after (\d+) seconds?/i.exec(msg);
+    if (wait) return "Bitte " + wait[1] + " Sekunden warten, dann nochmal versuchen (Schutz vor zu vielen Mails).";
+    if (/rate limit|over_email_send_rate_limit|too many/i.test(msg) || (e && e.status === 429)) {
+      return "Gerade wurden zu viele Anmelde-Mails verschickt. Bitte später nochmal versuchen (etwa in einer Stunde).";
+    }
+    if (/token has expired|invalid|otp/i.test(msg)) return "Der Code stimmt nicht oder ist abgelaufen. Fordere einfach einen neuen an.";
+    if (/email.*invalid|invalid.*email/i.test(msg)) return "Diese E-Mail-Adresse wird nicht angenommen.";
+    return "Das hat nicht geklappt (" + msg.slice(0, 80) + ").";
+  }
   function fail(e) {
     console.warn(e);
-    BB.announce(navigator.onLine ? "Das hat nicht geklappt. Bitte nochmal versuchen." : "Gerade kein Netz. Das Team ist erreichbar, sobald du wieder online bist.");
+    BB.announce(navigator.onLine ? explain(e) : "Gerade kein Netz. Das Team ist erreichbar, sobald du wieder online bist.");
   }
 
   function box() { return document.getElementById("team"); }
