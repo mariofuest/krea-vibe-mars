@@ -665,3 +665,4 @@ body.no-scroll { overflow: hidden; }
 .team-foot { display: flex; gap: 8px; }
 .team-foot .btn { min-height: 40px; font-size: 16px; }
 .delete-block { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.team-error { font-size: 13px; color: var(--c-text-muted); font-family: ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }

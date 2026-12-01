@@ -190,6 +190,8 @@
       b.textContent = "";
       b.appendChild(el("h2", "section-title", "Team"));
       b.appendChild(el("p", "sheet-note", navigator.onLine ? "Das Team konnte nicht geladen werden." : "Gerade kein Netz. Das Team erscheint, sobald du wieder online bist."));
+      // the technical reason, small, so it can be passed on when asking for help
+      if (navigator.onLine && e) b.appendChild(el("p", "team-error", "Grund: " + (e.message || e.code || String(e))));
       b.appendChild(btn("btn-ghost", "Nochmal versuchen", refresh));
       console.warn(e);
     });
