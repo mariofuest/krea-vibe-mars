@@ -3,3 +3,6 @@ Thumbs.db
 node_modules/
 .env
 .claude/settings.local.json
+
+# demo videos (too big for the repo)
+video/

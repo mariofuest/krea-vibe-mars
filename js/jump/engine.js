@@ -126,6 +126,8 @@
       var mode = "ready";   // ready | play | fail | win
       var state = null, t = 0, attempts = 0, seed = 0, tap = null, lockUntil = 0, raf = 0, last = 0;
       var preview = def.create(BB.rng.create(1));
+      // developer helper: lets an autopilot (demo video, browser checks) read the running game
+      BB.jump.current = function () { return { level: levelId, state: state, mode: mode, canvas: canvas }; };
       var input = { down: false, pos: null, pressed: null, released: null, segs: [] };
       function scenePos(e) {
         var r = canvas.getBoundingClientRect();
