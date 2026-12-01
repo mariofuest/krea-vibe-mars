@@ -80,6 +80,7 @@
     body.appendChild(go);
 
     if (!firstTime) {
+      if (BB.backend && BB.backend.user()) body.appendChild(signOutBlock(dlg));
       body.appendChild(deleteBlock(dlg));
       var cancel = el("button", "btn btn-ghost", "Abbrechen");
       cancel.type = "button";
@@ -90,6 +91,26 @@
     dlg.oncancel = firstTime ? function (e) { e.preventDefault(); } : null;
     if (!dlg.open) dlg.showModal();
     if (!p.name) setTimeout(function () { input.focus(); }, 50);
+  }
+
+  // Sign out (only needed when handing over the device), with a confirmation step
+  function signOutBlock(dlg) {
+    var wrap = el("div", "delete-block");
+    var first = el("button", "btn btn-ghost btn-test", "Auf diesem Gerät abmelden");
+    first.type = "button";
+    first.addEventListener("click", function () {
+      wrap.textContent = "";
+      wrap.appendChild(el("p", "sheet-note", "Wirklich abmelden? Zum Wiederanmelden brauchst du eine neue Mail. Deine Felder bleiben erhalten."));
+      var yes = el("button", "btn btn-primary", "Ja, abmelden");
+      yes.type = "button";
+      yes.addEventListener("click", function () { BB.backend.signOut().then(function () { dlg.close(); }); });
+      var no = el("button", "btn btn-ghost", "Doch nicht");
+      no.type = "button";
+      no.addEventListener("click", function () { wrap.replaceWith(signOutBlock(dlg)); });
+      wrap.appendChild(yes); wrap.appendChild(no);
+    });
+    wrap.appendChild(first);
+    return wrap;
   }
 
   // "Daten löschen": everything of this person, on this device and on the server

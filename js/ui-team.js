@@ -182,7 +182,6 @@
 
     var foot = el("div", "team-foot");
     foot.appendChild(btn("btn-ghost", "Aktualisieren", refresh));
-    foot.appendChild(btn("btn-ghost", "Abmelden", function () { BB.backend.signOut(); }));
     b.appendChild(foot);
   }
 
